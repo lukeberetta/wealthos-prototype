@@ -375,10 +375,6 @@ a.mi{color:var(--ink);text-decoration:none}
 .tcard.old .acts{display:none}
 .tdone{font-size:13px;color:var(--mute);margin-top:14px}
 .composer{position:sticky;bottom:0;margin-top:28px;padding:20px 0 24px;background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
-.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.sugg:empty{display:none}
-.chip{border:0;border-radius:999px;background:var(--panel);padding:8px 14px;font-size:14px;font-weight:500;min-height:36px}
-.chip:hover{background:var(--panel2)}
 .cbar{display:flex;gap:8px;align-items:center}
 .cbar input{flex:1;height:52px;border:0;border-radius:999px;background:var(--panel);padding:0 20px;font-size:16px;outline:none}
 .cbar input:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
@@ -413,7 +409,7 @@ main{padding:32px 20px 120px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* grain on every filled surface: dark specks on light fills, light specks on dark ones (kept last so it wins) */
-.nav a.on,.nav a:hover,.btn.ghost,.ranges button.on,.wg .ranges button.on,.wg .lane,.wg-rm,.gauge .band,.risk-scale i,.sw,.bar,.idea,.sheet .card,.me:hover,.av,.menu,.mi:hover,.lane,.pill,.chip,.cbar input,.tm-me,.ilist button:hover,.ilist button.on,.imsg,.tabs a.on,.seg{background-image:var(--grain)}
+.nav a.on,.nav a:hover,.btn.ghost,.ranges button.on,.wg .ranges button.on,.wg .lane,.wg-rm,.gauge .band,.risk-scale i,.sw,.bar,.idea,.sheet .card,.me:hover,.av,.menu,.mi:hover,.lane,.pill,.cbar input,.tm-me,.ilist button:hover,.ilist button.on,.imsg,.tabs a.on,.seg{background-image:var(--grain)}
 input[type=range]::-webkit-slider-runnable-track{background-image:var(--grain)}
 input[type=range]::-moz-range-track{background-image:var(--grain)}
 .send,.opt.pick,.tabs a.tradebtn,.btn,.idea.on,.risk-scale i.at,.risk-scale i.lo,.bar i,.toast,.badge,.fill,.fill.past,.sw[aria-checked=true],.appr .btn:hover{background-image:var(--grain-inv)}
@@ -513,7 +509,6 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
         <p class="sub">Tell Autopilot what you want. It works out where and how across your accounts, and checks with you before anything moves.</p>
         <div class="thread" id="thread" aria-live="polite"></div>
         <form class="composer" id="composer" autocomplete="off">
-          <div class="sugg" id="sugg"><button type="button" class="chip" data-fill="Add 5% Anthropic to my portfolio">Add 5% Anthropic to my portfolio</button></div>
           <div class="cbar"><input id="ask" type="text" placeholder="Tell Autopilot what you want." aria-label="Tell Autopilot what you want"><button class="send" type="submit" aria-label="Send">&#8593;</button></div>
         </form>
       </div>
@@ -1119,7 +1114,8 @@ async function steps(l){const el=add(stepsH(l,0));for(const li of el.querySelect
 function choose(q,note,opts){const el=add(choiceH(q,note,opts));return new Promise(res=>{st.pending={opts,pick:k=>{el.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.toggle('pick',b.dataset.opt===k)});st.pending=null;res(k)}};el.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(b&&st.pending)st.pending.pick(b.dataset.opt)})})}
 function showPlan(){$$('#thread .plan.live').forEach(c=>c.classList.add('old'));st.plan=anthPlan();add(planH(st.plan)).classList.add('live')}
 function busy(b){st.busy=b;ask.disabled=b;$('#composer .send').disabled=b}
-function sugg(){$('#sugg').innerHTML=st.started?'':'<button type="button" class="chip" data-fill="Add 5% Anthropic to my portfolio">Add 5% Anthropic to my portfolio</button>'}
+const PRE='Add 5% Anthropic to my portfolio';
+function sugg(){ask.value=st.started?'':PRE;ask.readOnly=!st.started}
 async function runAnth(text){
  st.started=true;sugg();busy(true);add(meH(text));
  await steps(['Read your 5 accounts','Anthropic trades on Nasdaq (sample listing)','Checked your rules: two things to settle']);
@@ -1142,7 +1138,7 @@ async function place(){
  TRADES.push({a:.05,k:'buy',what:`Bought ${R(x)} of Anthropic at Interactive Brokers.`,why:'You asked for it on the Trade tab.'});
  toast('Orders filled');busy(false);
 }
-function nudge(){add(apH(`<p>In this demo, Autopilot knows one request so far.</p>`));$('#sugg').innerHTML='<button type="button" class="chip" data-fill="Add 5% Anthropic to my portfolio">Add 5% Anthropic to my portfolio</button>'}
+function nudge(){add(apH(`<p>In this demo, Autopilot knows one request so far: “${PRE}”.</p>`))}
 function onAsk(text){
  if(st.busy||!text.trim())return;
  if(/bitcoin|btc/i.test(text)){add(meH(text));add(apH(`<p>That one's done. See ${ago(3).toLocaleDateString('en-GB',{weekday:'long'})} above.</p>`));return}
@@ -1156,7 +1152,6 @@ function onAsk(text){
 }
 thread.innerHTML=pastBTC();sugg();
 $('#composer').addEventListener('submit',e=>{e.preventDefault();const t=ask.value;ask.value='';onAsk(t)});
-$('#composer').addEventListener('click',e=>{const c=e.target.closest('[data-fill]');if(c){ask.value=c.dataset.fill;ask.focus()}});
 thread.addEventListener('click',e=>{if(e.target.closest('[data-place]'))place();if(e.target.closest('[data-change]')){add(apH(`<p>Tell us what to change. For example, “use my cash instead” or “keep my limit at 3.5%”.</p>`));ask.focus()}});
 function tradeEnter(){setTimeout(()=>{window.scrollTo(0,document.body.scrollHeight);if(innerWidth>860)ask.focus({preventScroll:true})},0)}
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(location.hash!=='#trade')location.hash='#trade';else ask.focus()}});
