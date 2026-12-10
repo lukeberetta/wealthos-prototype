@@ -555,7 +555,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('orra.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('orra.'+k,JSON.stringify(v))}catch(e){}}};
 
 const H=[
- {t:'VT',n:'Vanguard Total World',c:'Global shares',w:'Interactive Brokers',v:702418.55},
+ {t:'VT',n:'Vanguard Total World',c:'Global shares',w:'Interactive Brokers',v:552418.55},
+ {t:'VWRA',n:'Vanguard FTSE All-World',c:'Global shares',w:'Interactive Brokers',v:150000.00},
  {t:'VOO',n:'Vanguard S&P 500',c:'Global shares',w:'Interactive Brokers',v:358903.10},
  {t:'NVDA',n:'Nvidia',c:'Global shares',w:'Interactive Brokers',v:98214.80},
  {t:'ASML',n:'ASML',c:'Global shares',w:'Interactive Brokers',v:61377.25},
@@ -837,7 +838,7 @@ const WR=[
 $('#wrap').innerHTML=WR.map(w=>`<div class="prog"><b style="font-weight:500">${w.h}</b><span class="num">${R(w.a)} <span class="small">of ${R(w.b)}</span></span><div class="bar"><i style="width:${w.a/w.b*100}%"></i></div><p class="small">${w.n}</p></div>`).join('');
 
 /* markets: one dial for the day, like a radio's tuning scale */
-const MK=[{k:'JSE',tz:'Africa/Johannesburg',o:540,c:1020,n:5},{k:'London',tz:'Europe/London',o:480,c:990,n:0},{k:'New York',tz:'America/New_York',o:570,c:960,n:6}];
+const MK=[{k:'JSE',tz:'Africa/Johannesburg',o:540,c:1020,n:5},{k:'London',tz:'Europe/London',o:480,c:990,n:1},{k:'New York',tz:'America/New_York',o:570,c:960,n:6}];
 const WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
 function parts(tz,d=new Date()){const o={};new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(p=>o[p.type]=p.value);return o}
 function local(tz){const o=parts(tz);return{d:WD[o.weekday],s:(+o.hour%24)*3600+(+o.minute)*60+(+o.second)}}
