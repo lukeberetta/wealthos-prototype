@@ -314,6 +314,13 @@ main{padding:32px 20px 120px}
 }
 @media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}.appr{margin-top:48px;padding:4px 20px}.wgs{margin-top:48px;gap:16px;grid-template-columns:minmax(0,1fr)}.wg{padding:24px 20px}.wg-add{padding:20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* grain on every filled surface: dark specks on light fills, light specks on dark ones (kept last so it wins) */
+.nav a.on,.nav a:hover,.btn.ghost,.ranges button.on,.wg .ranges button.on,.wg .lane,.wg-rm,.gauge .band,.risk-scale i,.sw,.bar,.idea,.sheet .card,.me:hover,.av,.menu,.mi:hover,.lane,.pill,.ilist button:hover,.ilist button.on,.imsg,.tabs a.on,.seg{background-image:var(--grain)}
+input[type=range]::-webkit-slider-runnable-track{background-image:var(--grain)}
+input[type=range]::-moz-range-track{background-image:var(--grain)}
+.btn,.idea.on,.risk-scale i.at,.risk-scale i.lo,.bar i,.toast,.badge,.fill,.fill.past,.sw[aria-checked=true],.appr .btn:hover{background-image:var(--grain-inv)}
+.btn.ghost{background-image:var(--grain)}
 </style>
 </head>
 <body>
