@@ -408,9 +408,6 @@ main{padding:32px 20px 120px}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 .tabs a,.tabs .tabmore{text-align:center;padding:12px 4px;font-size:14px;font-weight:500;color:var(--mute);text-decoration:none;border-radius:10px}
 .tabs .tabmore.on{color:var(--ink);background:var(--panel)}
-.tabs a.tradebtn,.tabs a.tradebtn.on{justify-self:center;width:56px;height:56px;padding:0;margin-top:-26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg)}
-.tradebtn svg{width:26px;height:26px}
-.tabs a.tradebtn.on{box-shadow:0 0 0 5px var(--bg),0 0 0 7px var(--ink)}
 #moremenu{left:auto;right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:220px}
 .composer{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .tm-me{max-width:85%}
@@ -426,7 +423,7 @@ main{padding:32px 20px 120px}
 .nav a.on,.nav a:hover,.btn.ghost,.ranges button.on,.wg .ranges button.on,.wg .lane,.wg-rm,.gauge .band,.risk-scale i,.sw,.bar,.idea,.sheet .card,.me:hover,.av,.menu,.mi:hover,.lane,.pill,.cbar input,.tm-me,.ilist button:hover,.ilist button.on,.imsg,.tabs a.on,.seg{background-image:var(--grain)}
 input[type=range]::-webkit-slider-runnable-track{background-image:var(--grain)}
 input[type=range]::-moz-range-track{background-image:var(--grain)}
-.send,.opt.pick,.tabs a.tradebtn,.btn,.idea.on,.risk-scale i.at,.risk-scale i.lo,.bar i,.toast,.badge,.fill,.fill.past,.sw[aria-checked=true],.appr .btn:hover{background-image:var(--grain-inv)}
+.send,.opt.pick,.btn,.idea.on,.risk-scale i.at,.risk-scale i.lo,.bar i,.toast,.badge,.fill,.fill.past,.sw[aria-checked=true],.appr .btn:hover{background-image:var(--grain-inv)}
 .btn.ghost{background-image:var(--grain)}
 
 /* phone chrome: quiet, translucent, no filled pills (kept last so it wins) */
@@ -441,8 +438,6 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
 .tabs a,.tabs .tabmore,.tabs a.on,.tabs .tabmore.on{padding:12px 2px;font-size:13px;background:none;background-image:none}
 .tabs a.on,.tabs .tabmore.on{color:var(--ink);font-weight:600}
 .tabs .badge{min-width:0;height:auto;padding:0;margin-left:2px;background:none;background-image:none;color:var(--faint);font-size:13px;font-weight:500;display:inline}
-.tabs a.tradebtn,.tabs a.tradebtn.on{width:40px;height:40px;margin:0;padding:0;box-shadow:none;background:var(--ink);background-image:var(--grain-inv)}
-.tradebtn svg{width:20px;height:20px}
 .composer{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
 #moremenu{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 }
@@ -627,7 +622,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
   </main>
 
   <nav class="tabs" aria-label="Main">
-    <a href="#home" data-r="home">Home</a><a href="#inbox" data-r="inbox">Inbox <span class="badge" data-count></span></a><a href="#trade" data-r="trade" class="tradebtn" aria-label="Trade"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 11.5C8.6 11.5 8.4 20.5 11 20.5S13.4 11.5 16 11.5 18.4 20.5 21 20.5 23.4 11.5 26 11.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#autopilot" data-r="autopilot">Autopilot</a><button class="tabmore" data-more aria-haspopup="menu" aria-expanded="false">More</button>
+    <a href="#home" data-r="home">Home</a><a href="#trade" data-r="trade">Trade</a><a href="#inbox" data-r="inbox">Inbox <span class="badge" data-count></span></a><a href="#autopilot" data-r="autopilot">Autopilot</a><button class="tabmore" data-more aria-haspopup="menu" aria-expanded="false">More</button>
   </nav>
 </div>
 
