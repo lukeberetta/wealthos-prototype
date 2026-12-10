@@ -63,7 +63,11 @@ p{margin:0}
 #v-home h2{margin-bottom:16px}
 .card{background:var(--panel);border-radius:14px;padding:20px 22px}
 /* Home widgets: cards the user can remove and add back */
-.wgs{display:flex;flex-direction:column;gap:24px;margin-top:64px}
+.wgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:64px}
+.wgs>*{grid-column:1/-1}
+.wgs>.wg.half{grid-column:auto;display:flex;flex-direction:column}
+.wgs:has(.wg.half[hidden])>.wg.half{grid-column:1/-1}
+.wg.half .risk{margin-top:auto;padding-top:24px}
 .wg{position:relative;padding:32px}
 .wg[hidden]{display:none}
 .wg .ranges button.on{background:var(--bg)}
@@ -136,8 +140,10 @@ summary::-webkit-details-marker{display:none}
 #alloc[hidden],#holdpane[hidden]{display:none}
 .lede{font-size:20px;line-height:1.4;letter-spacing:-.01em}
 .risk{margin-top:24px}
-.gauge.mood .track{background:color-mix(in srgb,var(--ink) 18%,transparent)}
-.mood-note{margin-top:16px}
+.gauge.mood{height:10px}
+.gauge.mood .track{top:5px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.gauge.mood .cur{top:0}
+.mood-note{margin-top:12px}
 .risk-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--faint)}
 .lede b{font-weight:600}
 .risk-scale{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -303,7 +309,7 @@ main{padding:32px 20px 120px}
 .fig{height:260px}
 #nwfig{height:380px}
 }
-@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}.appr{margin-top:48px;padding:4px 20px}.wgs{margin-top:48px;gap:16px}.wg{padding:24px 20px}.wg-add{padding:20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
+@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}.appr{margin-top:48px;padding:4px 20px}.wgs{margin-top:48px;gap:16px;grid-template-columns:minmax(0,1fr)}.wg{padding:24px 20px}.wg-add{padding:20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -354,7 +360,7 @@ main{padding:32px 20px 120px}
           <div class="scroll" id="holdpane" hidden><table id="hold"></table></div>
         </div>
 
-        <div class="wg card" data-wg="style" data-name="Your investment style">
+        <div class="wg card half" data-wg="style" data-name="Your investment style">
           <div class="sechead"><h2>Your investment style</h2><a class="small" href="#autopilot" style="color:var(--mute)">Change</a></div>
           <p class="lede" id="styleTxt"></p>
           <div class="risk">
@@ -363,14 +369,14 @@ main{padding:32px 20px 120px}
           </div>
         </div>
 
-        <div class="wg card" data-wg="mood" data-name="Market mood">
+        <div class="wg card half" data-wg="mood" data-name="Market mood">
           <div class="sechead"><h2>Market mood</h2><span class="small">This week</span></div>
           <p class="lede" id="moodTxt"></p>
+          <p class="small mood-note">Autopilot doesn't trade on mood. It keeps your mix on target either way.</p>
           <div class="risk">
             <div class="gauge mood" id="moodG" role="img"><div class="track"></div><div class="cur"></div></div>
             <div class="risk-ends"><span>Risk-off</span><span>Risk-on</span></div>
           </div>
-          <p class="small mood-note">Autopilot doesn't trade on mood. It keeps your mix on target either way.</p>
         </div>
 
         <div class="wg card" data-wg="markets" data-name="Markets">
