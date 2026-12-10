@@ -78,6 +78,17 @@ p{margin:0}
 .bmk .lgk{display:inline-block;width:14px;height:0;border-top:1.5px solid var(--ink)}
 .bmk .lgk.dash{border-top:1.5px dashed var(--faint);margin-left:8px}
 #nw{touch-action:pan-y;cursor:crosshair}
+#nw .ev{cursor:pointer;outline:none}
+#nw .evh{fill:transparent}
+#nw .evd{fill:var(--org)}
+#nw .ev.fut .evd{fill:var(--bg);stroke:var(--org);stroke-width:1.5}
+#nw .ev.on .evd{r:4}
+#nw .ev:focus-visible .evh{stroke:var(--ink);stroke-width:1.5}
+#nw .evc{font-size:11px;fill:var(--mute)}
+.bmk .lgk.ap{width:6px;height:6px;border:0;border-radius:50%;background:var(--org);margin-left:8px}
+.corner .evt{display:block;max-width:440px;font-size:14px;line-height:1.4;color:var(--mute)}
+.corner .evt>b,.corner .evt .ln{display:block;font-weight:500;color:var(--ink)}
+.corner .evt .ln b{font-weight:600;margin-right:6px}
 .big{font-size:clamp(34px,5.4vw,52px);font-weight:600;letter-spacing:-.035em;line-height:1.05}
 .chg{font-size:15px;margin-top:6px}
 .up{color:var(--up)}.dn{color:var(--dn)}
@@ -489,40 +500,77 @@ const WIN={'5':[()=>5,'the past month'],'13':[()=>13,'3 months'],'ytd':[ytdW,'th
 const nw=$('#nw');
 let NW=null;
 const wkDate=i=>{const dt=new Date(today);dt.setDate(dt.getDate()-7*(NW.d.length-1-i));return dt};
-function nwSummary(){const{d,off}=NW,ch=d[d.length-1]-d[0],tw=A=>{let g=1;for(let i=1;i<d.length;i++)g*=1+A[off+i];return g-1};
+const ago=a=>{const dt=new Date(today);dt.setDate(dt.getDate()-Math.round(a));return dt};
+const fmtD=(dt,y=true)=>dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:y?'numeric':undefined});
+function nwSummary(){const{d,off,span}=NW,ch=d[d.length-1]-d[0],tw=A=>{let g=1;for(let i=1;i<d.length;i++)g*=1+A[off+i];return g-1};
  const pr=v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%';
- const yr=tw(RT),br=tw(BR);
+ const yr=tw(RT),br=tw(BR),c=TRADES.filter(t=>t.a<=span).length;
  $('#tot').textContent=R(d[d.length-1]);
  $('#chg').innerHTML=`<span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${R(ch)}</span> <span class="small">${WIN[winKey][1]==='since you started'?'':'over '}${WIN[winKey][1]}</span>`;
- $('#bmk').innerHTML=`<span title="Returns exclude your deposits" style="display:contents"><i class="lgk"></i>You ${pr(yr)} <i class="lgk dash"></i>S&amp;P 500 ${pr(br)}</span>`;}
+ $('#bmk').innerHTML=`<span title="Returns exclude your deposits" style="display:contents"><i class="lgk"></i>You ${pr(yr)} <i class="lgk dash"></i>S&amp;P 500 ${pr(br)}</span> <i class="lgk ap"></i>${c} Autopilot move${c===1?'':'s'}`;}
 const Rk=v=>v>=1e6?'R'+(v/1e6).toFixed(v%1e6?1:0)+'m':'R'+Math.round(v/1e3)+'k';
 function drawNW(){
  const W=nw.clientWidth,Ht=nw.clientHeight;if(!W)return;
  const d=S.slice(-win),off=S.length-win,n=d.length,B=[d[0]];for(let i=1;i<n;i++)B.push(B[i-1]*(1+BR[off+i])+DEP);
- const inv=d.map((_,i)=>d[0]+DEP*i);
  const all=d.concat(B),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.15||1;
- const top=Math.max(Ht*.36,$('#nwfig .corner').offsetHeight+18),bot=Ht-26,y0=lo-pad,y1=hi+pad*.2;
- const PW=W-56,X=i=>i/(n-1)*PW,Y=v=>bot-(v-y0)/(y1-y0)*(bot-top);
+ const top=Math.max(Ht*.36,$('#nwfig .corner').offsetHeight+18),bot=Ht-48,railY=Ht-34,y0=lo-pad,y1=hi+pad*.2;
+ // past on the left, a short "next" strip after today on its own six-week scale
+ const PT=W-56,FW=Math.max(52,Math.round(PT*.09)),PP=PT-FW,span=7*(n-1),HZ=42;
+ const X=i=>i/(n-1)*PP,Y=v=>bot-(v-y0)/(y1-y0)*(bot-top);
+ const XA=a=>a>=0?PP*(1-a/span):PP+10+Math.min(-a,HZ)/HZ*(FW-18);
  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
  const line=path(d);
- NW={d,B,X,Y,W:PW+8,top,bot,off,inv};
+ // Autopilot's moves: orange dots on a rail under the plot, merged when they crowd
+ const ev=[],put=(t,fut)=>{const x=XA(t.a),l=ev[ev.length-1];if(l&&l.fut===fut&&x-l.x0<18)l.items.push(t);else ev.push({x0:x,fut,items:[t]})};
+ TRADES.filter(t=>t.a<=span).sort((p,q)=>q.a-p.a).forEach(t=>put(t,false));
+ nextMoves().filter(t=>-t.a<=HZ).sort((p,q)=>q.a-p.a).forEach(t=>put(t,true));
+ ev.forEach((e,k)=>{e.k=k;e.x=e.items.reduce((s,t)=>s+XA(t.a),0)/e.items.length});
+ NW={d,B,X,Y,PP,span,top,bot,railY,off,ev};
  nwSummary();
  // gridlines at round rand values
  const raw=(y1-y0)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);
- let grid='',glab='';for(let v=Math.ceil(y0/step)*step;v<y1;v+=step){const y=Y(v);if(y<top-4||y>bot-8)continue;grid+=`<line x1="0" x2="${PW}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="color-mix(in srgb,var(--ink) 14%,transparent)" stroke-dasharray="2 4"/>`;glab+=`<text x="${W}" y="${(y+4).toFixed(1)}" text-anchor="end" style="fill:var(--faint)">${Rk(v)}</text>`}
- const lab=[0,.25,.5,.75,1].map(f=>Math.round(f*(n-1))).map((i,k)=>`<text x="${X(i)}" y="${Ht-6}" text-anchor="${k===0?'start':k===4?'end':'middle'}">${wkDate(i).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:win>52?'2-digit':undefined})}</text>`).join('');
- nw.innerHTML=`<path d="${line}L${X(n-1)} ${bot}L0 ${bot}Z" fill="var(--mass)"/>${grid}<path d="${path(B)}" fill="none" stroke="var(--faint)" stroke-width="1.25" stroke-dasharray="3 3"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><line x1="0" x2="${PW}" y1="${bot}" y2="${bot}" stroke="var(--line)"/>${glab}<circle id="nwEnd" cx="${X(n-1)}" cy="${Y(d[n-1])}" r="3.5" fill="var(--ink)"/><g id="nwHov" style="display:none"><line id="hvL" y1="${top-8}" y2="${bot}" stroke="var(--ink)" stroke-width="1"/><circle id="hvB" r="3" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.25"/><circle id="hvP" r="4" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/></g>${lab}`;
+ let grid='',glab='';for(let v=Math.ceil(y0/step)*step;v<y1;v+=step){const y=Y(v);if(y<top-4||y>bot-8)continue;grid+=`<line x1="0" x2="${PT}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="color-mix(in srgb,var(--ink) 14%,transparent)" stroke-dasharray="2 4"/>`;glab+=`<text x="${W}" y="${(y+4).toFixed(1)}" text-anchor="end" style="fill:var(--faint)">${Rk(v)}</text>`}
+ const lab=[0,.25,.5,.75].map(f=>Math.round(f*(n-1))).map((i,k)=>`<text x="${X(i)}" y="${Ht-6}" text-anchor="${k===0?'start':'middle'}">${wkDate(i).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:win>52?'2-digit':undefined})}</text>`).join('')+`<text x="${PP}" y="${Ht-6}" text-anchor="middle">Today</text>`;
+ const dots=ev.map(e=>{const it=e.items,one=it.length===1,lbl=one?`${it[0].when||fmtD(ago(it[0].a))}: ${it[0].what}`:`${it.length} Autopilot moves, ${fmtD(ago(it[0].a))} to ${fmtD(ago(it[it.length-1].a))}`;
+  return`<g class="ev${e.fut?' fut':''}" data-ev="${e.k}" tabindex="0" role="button" aria-label="${lbl}"><circle class="evh" cx="${e.x.toFixed(1)}" cy="${railY}" r="10"/><circle class="evd" cx="${e.x.toFixed(1)}" cy="${railY}" r="3"/>${one?'':`<text class="evc" x="${(e.x+7).toFixed(1)}" y="${railY+4}">${it.length}</text>`}</g>`}).join('');
+ nw.innerHTML=`<rect x="${PP}" y="${top-8}" width="${FW}" height="${railY+12-top}" fill="color-mix(in srgb,var(--panel) 80%,transparent)"/><text x="${PP+FW/2}" y="${top-16}" text-anchor="middle" style="fill:var(--faint)">Next</text><path d="${line}L${X(n-1)} ${bot}L0 ${bot}Z" fill="var(--mass)"/>${grid}<path d="${path(B)}" fill="none" stroke="var(--faint)" stroke-width="1.25" stroke-dasharray="3 3"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/><line x1="0" x2="${PT}" y1="${bot}" y2="${bot}" stroke="var(--line)"/><line x1="${PP}" x2="${PP}" y1="${top-8}" y2="${railY+12}" stroke="var(--faint)" stroke-dasharray="2 3"/>${glab}<circle id="nwEnd" cx="${X(n-1)}" cy="${Y(d[n-1])}" r="3.5" fill="var(--ink)"/><g id="nwHov" style="display:none"><line id="hvL" y1="${top-8}" y2="${bot}" stroke="var(--ink)" stroke-width="1"/><circle id="hvB" r="3" fill="var(--bg)" stroke="var(--mute)" stroke-width="1.25"/><circle id="hvP" r="4" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/></g>${dots}${lab}`;
 }
-function nwHover(e){if(!NW)return;const{d,B,X,Y,W}=NW,r=nw.getBoundingClientRect(),x=Math.min(Math.max(e.clientX-r.left,0),W-8);
- const i=Math.round(x/(W-8)*(d.length-1)),g=$('#nwHov');g.style.display='';$('#nwEnd').style.display='none';
- $('#hvL').setAttribute('x1',X(i));$('#hvL').setAttribute('x2',X(i));
+function nwOn(ev){$('#nwHov').style.display='';$('#nwEnd').style.display='none';$$('#nw .ev').forEach(g=>g.classList.toggle('on',!!ev&&+g.dataset.ev===ev.k))}
+function nwScrub(x){const{d,B,X,Y,PP,top,bot}=NW,i=Math.round(Math.min(Math.max(x,0),PP)/PP*(d.length-1)),L=$('#hvL');nwOn(null);
+ L.setAttribute('x1',X(i));L.setAttribute('x2',X(i));L.setAttribute('y1',top-8);L.setAttribute('y2',bot);
+ $('#hvP').style.display='';$('#hvB').style.display='';
  $('#hvP').setAttribute('cx',X(i));$('#hvP').setAttribute('cy',Y(d[i]));$('#hvB').setAttribute('cx',X(i));$('#hvB').setAttribute('cy',Y(B[i]));
- const dt=wkDate(i).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}),diff=d[i]-B[i];
+ const dt=fmtD(wkDate(i)),diff=d[i]-B[i];
  $('#tot').textContent=R(d[i]);
  $('#chg').innerHTML=`<span class="small" style="color:var(--ink)">${dt}</span>`;
  $('#bmk').innerHTML=`<i class="lgk dash"></i>S&amp;P 500 ${R(B[i])} <span class="${diff>=0?'up':'dn'}">${diff>=0?'+':'−'}${R(Math.abs(diff))}</span>`;}
-function nwLeave(){if(!NW)return;$('#nwHov').style.display='none';$('#nwEnd').style.display='';nwSummary()}
+// value on the drawn line at any x, so the drop line meets the curve exactly
+const valAt=x=>{const{d,PP}=NW,f=Math.min(Math.max(x/PP,0),1)*(d.length-1),i=Math.floor(f),j=Math.min(i+1,d.length-1);return d[i]+(d[j]-d[i])*(f-i)};
+function nwEvent(ev){const{Y,top,railY,d}=NW,L=$('#hvL'),P=$('#hvP'),it=ev.items,v=ev.fut?d[d.length-1]:valAt(ev.x);nwOn(ev);
+ $('#hvB').style.display='none';P.style.display=ev.fut?'none':'';P.setAttribute('cx',ev.x);P.setAttribute('cy',Y(v));
+ L.setAttribute('x1',ev.x);L.setAttribute('x2',ev.x);L.setAttribute('y1',ev.fut?top-8:Y(v));L.setAttribute('y2',railY-6);
+ $('#tot').textContent=R(v);
+ if(it.length===1){const t=it[0];
+  $('#chg').innerHTML=`<span class="small" style="color:var(--ink)">${t.when||fmtD(ago(t.a))}</span> <span class="small">· ${ev.fut?'Next for Autopilot':'Autopilot'}</span>`;
+  $('#bmk').innerHTML=`<span class="evt"><b>${t.what}</b>${t.why}</span>`;return}
+ $('#chg').innerHTML=`<span class="small" style="color:var(--ink)">${it.length} Autopilot moves</span> <span class="small">· ${fmtD(ago(it[0].a))} to ${fmtD(ago(it[it.length-1].a))}</span>`;
+ $('#bmk').innerHTML=`<span class="evt">${it.slice(-3).reverse().map(t=>`<span class="ln"><b>${t.when||fmtD(ago(t.a),false)}</b>${t.what}</span>`).join('')}${it.length>3?`and ${it.length-3} more`:''}</span>`;}
+// near the rail (or anywhere in the next strip) the pointer snaps to a move
+function nwEvAt(x,y){const{ev,PP,bot}=NW;if(x>PP+4){const f=ev.filter(e=>e.fut);return f.length?f.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a):null}
+ if(y<bot+4)return null;let best=null,bd=14;ev.forEach(e=>{const dd=Math.abs(e.x-x);if(!e.fut&&dd<bd){bd=dd;best=e}});return best}
+let pin=null;
+function nwHover(e){if(!NW)return;const r=nw.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(e.type==='pointerdown')pin=null;
+ const ev=nwEvAt(x,y);if(ev){nwEvent(ev);if(e.type==='pointerdown'&&e.pointerType!=='mouse')pin=ev;return}
+ if(!pin)nwScrub(x)}
+function nwLeave(){if(!NW||pin)return;$('#nwHov').style.display='none';$('#nwEnd').style.display='';$$('#nw .ev.on').forEach(g=>g.classList.remove('on'));nwSummary()}
+function nwOpen(ev){if(ev&&ev.items.some(t=>t.k==='trim'&&waiting)){cur='nvda';location.hash='#inbox'}}
 nw.addEventListener('pointermove',nwHover);nw.addEventListener('pointerdown',nwHover);nw.addEventListener('pointerleave',nwLeave);nw.addEventListener('pointercancel',nwLeave);
+nw.addEventListener('focusin',e=>{const g=e.target.closest('.ev');if(g&&NW)nwEvent(NW.ev[+g.dataset.ev])});
+nw.addEventListener('focusout',()=>{pin=null;nwLeave()});
+nw.addEventListener('keydown',e=>{const g=e.target.closest('.ev');if(!g)return;if(e.key==='Escape')g.blur();else if(e.key==='Enter'||e.key===' '){e.preventDefault();nwOpen(NW.ev[+g.dataset.ev])}});
+nw.addEventListener('click',e=>{const g=e.target.closest('.ev');if(g)nwOpen(NW.ev[+g.dataset.ev])});
+document.addEventListener('pointerdown',e=>{if(pin&&!nw.contains(e.target)){pin=null;nwLeave()}});
 const roN=new ResizeObserver(drawNW);roN.observe(nw);
 $('#ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;winKey=b.dataset.w;win=WIN[winKey][0]();$$('#ranges button').forEach(x=>x.classList.toggle('on',x===b));drawNW()});
 $('#tot').textContent=R(T);
@@ -561,12 +609,12 @@ function setLight(){
  $$('[data-needs]').forEach(e=>e.hidden=!waiting);
  welcome();
 }
-function resolve(msg){waiting=false;doneMsg=msg;store.set('waiting',false);store.set('doneMsg',msg);setLight();renderInbox()}
+function resolve(msg,ok){waiting=false;trimOK=!!ok;doneMsg=msg;store.set('waiting',false);store.set('doneMsg',msg);setLight();renderInbox();drawNW()}
 $('#v-inbox').addEventListener('click',e=>{
  const b=e.target.closest('[data-m]');
  if(b){cur=b.dataset.m;readS[cur]=true;store.set('read',readS);$('#inbox').classList.add('open');renderInbox();return}
  if(e.target.closest('[data-back]')){$('#inbox').classList.remove('open');return}
- if(e.target.closest('[data-approve]'))resolve(`Approved. We'll place the ${R(trim)} sale at Interactive Brokers tomorrow at the open and let you know when it settles. (Sample: nothing is traded.)`);
+ if(e.target.closest('[data-approve]'))resolve(`Approved. We'll place the ${R(trim)} sale at Interactive Brokers tomorrow at the open and let you know when it settles. (Sample: nothing is traded.)`,true);
  if(e.target.closest('[data-raise]')){$('#lim1').value=4.5;limits();resolve('Your single-holding limit is now 4.5%. Nvidia is within it, so nothing changes.')}
  if(e.target.closest('[data-act]'))toast('Not in the prototype yet');
 });
@@ -588,11 +636,33 @@ $('#jobs').addEventListener('click',e=>{const b=e.target.closest('[data-job]');i
 function limits(){$('#o1').textContent=(+$('#lim1').value).toFixed(1)+'%';$('#o2').textContent=$('#lim2').value+'%';$('#o3').textContent=R(+$('#lim3').value);$('#bandOut').textContent='± '+(+$('#band').value).toFixed(1)+'%'}
 ['lim1','lim2','lim3'].forEach(id=>$('#'+id).addEventListener('input',limits));
 $('#band').addEventListener('input',()=>{limits();alloc($('#mix'),true);alloc($('#alloc'),false)});
-const LOG=[
- ['4 Dec','Bought '+R(14000)+' of Satrix SA Bond and '+R(11000)+' of Vanguard Total Bond.','Your deposit landed. SA bonds were 1.0% under target, global bonds a touch under, so no selling was needed.'],
- ['2 Dec','Reinvested '+R(1840.27)+' of dividends.','Same reasoning: the money went to the areas furthest under target.'],
- ['18 Nov','Sold '+R(41200)+' of Satrix Dividend Plus, bought the same amount of Satrix 40.','That realised a '+R(6214.90)+' loss to offset gains this tax year, while keeping your SA exposure the same.'],
- ['3 Nov','Sold '+R(38000)+' of Vanguard Total World, bought '+R(38000)+' of Satrix SA Bond.','Global shares had run 3.4% over target, past your 3% range. This brought them back.']];
+/* Autopilot's trades: the recent log, plus five years of history for the Home chart */
+const TRADES=[
+ {a:6,k:'cash',what:`Bought ${R(14000)} of Satrix SA Bond and ${R(11000)} of Vanguard Total Bond.`,why:'Your deposit landed. SA bonds were 1.0% under target, global bonds a touch under, so no selling was needed.'},
+ {a:8,k:'cash',what:`Reinvested ${R(1840.27)} of dividends.`,why:'Same reasoning: the money went to the areas furthest under target.'},
+ {a:22,k:'tlh',what:`Sold ${R(41200)} of Satrix Dividend Plus, bought the same amount of Satrix 40.`,why:`That realised a ${R(6214.90)} loss to offset gains this tax year, while keeping your SA exposure the same.`},
+ {a:37,k:'reb',what:`Sold ${R(38000)} of Vanguard Total World, bought ${R(38000)} of Satrix SA Bond.`,why:'Global shares had run 3.4% over target, past your 3% range. This brought them back.'}];
+{
+ let s3=29;const r3=()=>(s3=s3*16807%2147483647)/2147483647;
+ const span=7*(N-1),wk=j=>7*(N-1-j),amt=(j,f)=>Math.round(S[j]*f/1000)*1000;
+ const add=t=>{if(t.a>70&&t.a<=span&&TRADES.every(o=>Math.abs(o.a-t.a)>10))TRADES.push(t)};
+ // TFSA: fill the rest of each year's allowance on 15 January
+ for(let y=today.getFullYear();y>today.getFullYear()-6;y--){const lim=y>=2026?46000:36000,x=(12+Math.floor(r3()*9))*1000;add({a:-day(y,0,15),k:'tfsa',what:`Bought ${R(x)} of Satrix 40 in your TFSA.`,why:`That used the last of the year's ${R(lim)} tax-free allowance before 28 February.`})}
+ // tax-loss harvests in the three sharpest four-week falls
+ const falls=[];for(let j=4;j<N-11;j++){let g=1;for(let k=j-3;k<=j;k++)g*=1+RT[k];falls.push({j,c:g-1})}
+ falls.sort((p,q)=>p.c-q.c);const picked=[];for(const f of falls){if(picked.length===3)break;if(picked.every(p=>Math.abs(p.j-f.j)>=26))picked.push(f)}
+ const TL=[['Satrix Dividend Plus','Satrix 40'],['Vanguard S&P 500','Vanguard Total World'],['Satrix 40','Satrix Dividend Plus']];
+ picked.forEach((f,k)=>{const x=amt(f.j,.03),loss=Math.round(x*-f.c*60)/100;add({a:wk(f.j)+2,k:'tlh',what:`Sold ${R(x)} of ${TL[k][0]}, bought the same amount of ${TL[k][1]}.`,why:`Markets fell ${P(-f.c)} in four weeks. Selling realised a ${R(loss)} loss to offset gains, and your exposure stayed the same.`})});
+ // rebalances whenever something drifted out of its range
+ const RB=[['Vanguard Total World','Satrix SA Bond','Global shares had run {x} over target, past your 3% range. This brought them back.',.012],
+  ['Satrix 40','Vanguard Total Bond','SA shares had run {x} over target, past your 3% range. This brought them back.',.012],
+  ['Vanguard Total World','Satrix 40','SA shares had slipped {x} under target after a weak spell for the JSE.',.012],
+  ['Vanguard Total Bond','Vanguard Total World','Global shares had slipped {x} under target after the sell-off.',.012],
+  ['Bitcoin','Money market','Crypto had run {x} over target, past your 3% range. We took it back to 5%.',.004]];
+ for(let j=6+Math.floor(r3()*6);j<N-10;j+=9+Math.floor(r3()*8)){const p=RB[Math.floor(r3()*RB.length)],x=amt(j,p[3]+r3()*.012);add({a:wk(j)+Math.floor(r3()*5),k:'reb',what:`Sold ${R(x)} of ${p[0]}, bought ${R(x)} of ${p[1]}.`,why:p[2].replace('{x}',(3.1+r3()*1.4).toFixed(1)+'%')})}
+ TRADES.sort((p,q)=>p.a-q.a);
+}
+const LOG=TRADES.slice(0,4).map(t=>[fmtD(ago(t.a),false),t.what,t.why]);
 $('#log').innerHTML=LOG.map(l=>`<li><span class="d">${l[0]}</span><div><p>${l[1]}</p><p class="small">${l[2]}</p></div></li>`).join('');
 
 /* research */
@@ -698,7 +768,14 @@ function perfWidget(){
 perfWidget();
 
 /* approvals on Home: a short list, or a calm line when there's nothing */
-let tfsaOK=false;
+let tfsaOK=false,trimOK=false;
+/* what Autopilot will do next, for the strip after today on the Home chart */
+function nextMoves(){const out=[],ny=mstat(MK.find(m=>m.k==='New York'));
+ if(waiting||trimOK)out.push({a:-(ny.open?.3:Math.max(.3,ny.left/86400)),k:'trim',when:ny.open?'Today, New York is open':'At the next New York open',what:`Sell ${R(trim)} of Nvidia at Interactive Brokers, buy SA bonds.`,why:waiting?'Waiting for your OK. Nvidia is past your 3.5% single-holding limit.':'You approved it. We\'ll tell you when it settles.'});
+ const jy=today.getFullYear()+(today.getMonth()===0&&today.getDate()<15?0:1);
+ out.push(tfsaOK?{a:-1,k:'tfsa',when:'Tomorrow',what:`Move ${R(15000)} into your TFSA.`,why:'You approved it early. That fills this year\'s tax-free allowance.'}
+  :{a:-day(jy,0,15),k:'tfsa',when:fmtD(new Date(jy,0,15)),what:`Fill your TFSA with the last ${R(15000)}.`,why:'From your money market balance, before the tax year ends on 28 February.'});
+ return out}
 function nyDue(){const st=mstat(MK.find(m=>m.k==='New York'));return st.open?'<b>New York is open</b>':`before New York opens · <b>${hms(st.left)}</b>`}
 function welcome(){
  const items=[];
@@ -714,8 +791,8 @@ setInterval(()=>{const d=$('[data-due="nvda"]');if(d)d.innerHTML=nyDue()},1000);
 $('#appr').addEventListener('click',e=>{
  const a=e.target.closest('[data-goto]');if(a){cur=a.dataset.goto;if(location.hash==='#inbox')renderInbox();return}
  const b=e.target.closest('[data-ok]');if(!b)return;
- if(b.dataset.ok==='nvda')resolve(`Approved. We'll place the ${R(trim)} sale at Interactive Brokers tomorrow at the open and let you know when it settles. (Sample: nothing is traded.)`);
- else{tfsaOK=true;store.set('tfsaOK',true);toast(`Done. We'll move ${R(15000)} into your TFSA tomorrow.`);welcome()}
+ if(b.dataset.ok==='nvda')resolve(`Approved. We'll place the ${R(trim)} sale at Interactive Brokers tomorrow at the open and let you know when it settles. (Sample: nothing is traded.)`,true);
+ else{tfsaOK=true;store.set('tfsaOK',true);toast(`Done. We'll move ${R(15000)} into your TFSA tomorrow.`);welcome();drawNW()}
 });
 
 /* investment style */
