@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WealthOS prototype</title>
-<meta name="description" content="Every rand working. Every move explained. Connect the accounts you have, or start fresh, and Autopilot looks after the rest.">
+<meta name="description" content="Every rand working. Every move explained. Connect the accounts you already have. Autopilot looks after all of them, in one place.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WealthOS">
 <meta property="og:title" content="WealthOS: Meet the future of investing.">
-<meta property="og:description" content="Every rand working. Every move explained. Connect the accounts you have, or start fresh, and Autopilot looks after the rest.">
+<meta property="og:description" content="Every rand working. Every move explained. Connect the accounts you already have. Autopilot looks after all of them, in one place.">
 <meta property="og:url" content="https://lukeberetta.github.io/wealthos-prototype/">
 <meta property="og:image" content="https://lukeberetta.github.io/wealthos-prototype/share-2.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="The WealthOS logo over a portfolio chart, with the next six weeks shaded in orange">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="WealthOS: Meet the future of investing.">
-<meta name="twitter:description" content="Every rand working. Every move explained. Connect the accounts you have, or start fresh, and Autopilot looks after the rest.">
+<meta name="twitter:description" content="Every rand working. Every move explained. Connect the accounts you already have. Autopilot looks after all of them, in one place.">
 <meta name="twitter:image" content="https://lukeberetta.github.io/wealthos-prototype/share-2.png">
 <meta name="claude:search" content="A clickable prototype of a calm investing app with four screens: Home, Autopilot, Research and Plan. Pure white, Apple-like surfaces with a single orange autopilot light, hairline charts and sample portfolio data in rand. Resembles a minimalist robo-adviser or portfolio dashboard mock-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,6 +97,7 @@ p{margin:0}
 .wg-rm{border:0;background:var(--bg);color:var(--ink);border-radius:999px;min-height:32px;padding:0 14px;font-size:14px;font-weight:500}
 .wg-add{border:1.5px dashed var(--line);border-radius:14px;padding:24px 32px}
 .wg-add .acts{margin-top:10px}
+.acc-note{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .wg-foot{display:flex;justify-content:center;padding-top:16px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -380,6 +381,12 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
       <div class="appr" id="appr"></div>
 
       <div class="wgs" id="wgs">
+        <div class="wg card" data-wg="accounts" data-name="Your accounts">
+          <div class="sechead"><h2>Your accounts</h2><button class="linkbtn" id="accAdd" style="font-size:14px">Connect another</button></div>
+          <div class="rows" id="accs"></div>
+          <p class="small acc-note">Your money stays where it is. We read these accounts and trade through them, within your rules.</p>
+        </div>
+
         <div class="wg card" data-wg="money" data-name="Where your money is">
           <div class="sechead"><h2>Where your money is</h2>
             <div class="ranges" role="tablist" id="moneyTabs"><button role="tab" aria-selected="true" class="on" data-mt="alloc">By type</button><button role="tab" aria-selected="false" data-mt="holdpane">Holdings</button></div>
@@ -508,7 +515,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
 <div class="menu" id="menu" role="menu" hidden>
   <div class="mh"><span class="av">RP</span><div><b>Rug Pullman</b><p class="small">rug@example.com · sample profile</p></div></div>
   <button class="mi" role="menuitem" data-soon>Personal details <span>Verified</span></button>
-  <button class="mi" role="menuitem" data-soon>Linked accounts <span>2</span></button>
+  <button class="mi" role="menuitem" data-accounts>Connected accounts <span>5</span></button>
   <button class="mi" role="menuitem" data-soon>Security <span>Passkey on</span></button>
   <button class="mi" role="menuitem" data-soon>Statements and tax certificates</button>
   <button class="mi" role="menuitem" data-open-settings>Settings</button>
@@ -534,23 +541,24 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem('orra.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('orra.'+k,JSON.stringify(v))}catch(e){}}};
 
 const H=[
- {t:'VT',n:'Vanguard Total World',c:'Global shares',w:'WealthOS USD',v:702418.55},
- {t:'VOO',n:'Vanguard S&P 500',c:'Global shares',w:'WealthOS USD',v:358903.10},
- {t:'NVDA',n:'Nvidia',c:'Global shares',w:'Interactive Brokers, linked',v:98214.80},
- {t:'ASML',n:'ASML',c:'Global shares',w:'Interactive Brokers, linked',v:61377.25},
- {t:'MSFT',n:'Microsoft',c:'Global shares',w:'Interactive Brokers, linked',v:52640.90},
- {t:'STX40',n:'Satrix 40 (tax-free)',c:'SA shares',w:'EasyEquities TFSA, linked',v:184220.00},
- {t:'STXDIV',n:'Satrix Dividend Plus',c:'SA shares',w:'WealthOS ZAR',v:92415.35},
- {t:'NPN',n:'Naspers',c:'SA shares',w:'EasyEquities, linked',v:74180.60},
- {t:'CPI',n:'Capitec',c:'SA shares',w:'EasyEquities, linked',v:58302.15},
- {t:'STXGOV',n:'Satrix SA Bond',c:'SA bonds',w:'WealthOS ZAR',v:258610.40},
- {t:'BND',n:'Vanguard Total Bond',c:'Global bonds',w:'WealthOS USD',v:198044.70},
- {t:'MMF',n:'Money market',c:'Cash',w:'WealthOS ZAR',v:108276.33},
- {t:'BTC',n:'Bitcoin',c:'Crypto',w:'WealthOS crypto',v:88140.20},
- {t:'ETH',n:'Ether',c:'Crypto',w:'WealthOS crypto',v:24066.45}];
+ {t:'VT',n:'Vanguard Total World',c:'Global shares',w:'Interactive Brokers',v:702418.55},
+ {t:'VOO',n:'Vanguard S&P 500',c:'Global shares',w:'Interactive Brokers',v:358903.10},
+ {t:'NVDA',n:'Nvidia',c:'Global shares',w:'Interactive Brokers',v:98214.80},
+ {t:'ASML',n:'ASML',c:'Global shares',w:'Interactive Brokers',v:61377.25},
+ {t:'MSFT',n:'Microsoft',c:'Global shares',w:'Interactive Brokers',v:52640.90},
+ {t:'SYGT40',n:'Sygnia Itrix Top 40 (tax-free)',c:'SA shares',w:'Sygnia, tax-free',v:184220.00},
+ {t:'SYGSW4',n:'Sygnia Itrix SWIX 40',c:'SA shares',w:'Sygnia',v:224898.10},
+ {t:'',n:'SA bond index fund',c:'SA bonds',w:'Sygnia',v:258610.40},
+ {t:'BND',n:'Vanguard Total Bond',c:'Global bonds',w:'Interactive Brokers',v:198044.70},
+ {t:'',n:'Savings account',c:'Cash',w:'Capitec',v:108276.33},
+ {t:'BTC',n:'Bitcoin',c:'Crypto',w:'Luno',v:88140.20},
+ {t:'ETH',n:'Ether',c:'Crypto',w:'Binance',v:24066.45}];
+/* the accounts you've connected: we read them and trade through them, they keep the money */
+const ACC=[{n:'Interactive Brokers',d:'Global shares and bonds, in dollars'},{n:'Sygnia',d:'SA shares and bonds, with your tax-free account'},{n:'Capitec',d:'Cash, where your salary lands'},{n:'Luno',d:'Bitcoin'},{n:'Binance',d:'Ether'}];
 const T=H.reduce((a,h)=>a+h.v,0);
 const CL=[{c:'Global shares',t:53},{c:'SA shares',t:17},{c:'SA bonds',t:12},{c:'Global bonds',t:8},{c:'Cash',t:5},{c:'Crypto',t:5}];
 CL.forEach(k=>{k.v=H.filter(h=>h.c===k.c).reduce((a,h)=>a+h.v,0);k.p=k.v/T});
+ACC.forEach(k=>{k.v=H.filter(h=>h.w.split(',')[0]===k.n).reduce((a,h)=>a+h.v,0);k.p=k.v/T});
 const nv=H.find(h=>h.t==='NVDA'), nvP=nv.v/T;
 
 const today=new Date();
@@ -669,12 +677,12 @@ let pilot=store.get('pilot',true), waiting=true, doneMsg=''; // scheduled moves 
 const trim=Math.round((nv.v-.035*T)/100)*100;
 const readS=store.get('read',{});
 const MSG=[
- {id:'nvda',k:'Coming up',d:'Today',t:'Trimming Nvidia at the New York open',pv:`Nvidia is ${P(nvP)} of your portfolio, past your 3.5% limit.`,b:[`Nvidia has grown to ${P(nvP)} of your portfolio, past the 3.5% limit you set for any single holding.`,`It sits at Interactive Brokers, so we'll sell ${R(trim)} there at the New York open and put the proceeds into SA bonds, where you're furthest under target. Nothing is needed from you. If you'd rather hold more Nvidia, raise your limit instead, or stop this one.`]},
- {id:'week',k:'Weekly note',d:'Fri',t:'Your week, 30 Nov to 4 Dec',pv:'Your deposit went into bonds; everything else sat inside its range.',b:[`Your R25,000.00 deposit arrived on Monday. We put ${R(14000)} into SA bonds and ${R(11000)} into global bonds, the two areas furthest under target.`,`${R(1840.27)} of dividends from VT and Satrix Dividend Plus went the same way.`,`Everything else sits inside its range, so we left it alone. Markets were quiet; the rand firmed slightly.`]},
- {id:'tfsa',k:'Worth doing',d:'Thu',t:'Bring your tax-free savings across',pv:`${R(184220)} sits in your EasyEquities TFSA.`,b:[`${R(184220)} sits in your EasyEquities TFSA. A transfer doesn't use this year's allowance, and once it's here we can manage it with everything else.`,'It usually takes two to four weeks. You keep your holdings throughout; nothing is sold.'],a:'Start transfer'},
- {id:'fill',k:'Worth doing',d:'Thu',t:'Use your TFSA allowance',pv:`${R(15000)} of this year's allowance is unused.`,b:[`${R(15000)} of this year's ${R(46000)} is unused. The tax year ends in ${toTaxEnd} days.`,"We'll fill it on 15 January from your money market balance unless you say otherwise."],a:'Fill it now'},
- {id:'sda',k:'Worth doing',d:'Mon',t:'Offshore allowance resets soon',pv:`${R(1400000)} unused; resets in ${toJan} days.`,b:[`${R(1400000)} of your ${R(2000000)} allowance for this year is unused, and it resets in ${toJan} days.`,`You're at ${P(1-(CL[1].p+CL[2].p+CL[4].p))} offshore against a 65% target. Moving ${R(150000)} would close most of the gap.`],a:'Plan a transfer'},
- {id:'reb',k:'Done',d:'3 Nov',t:'Rebalanced global shares',pv:'Global shares had run 3.4% over target.',b:[`We sold ${R(38000)} of Vanguard Total World and bought the same amount of Satrix SA Bond.`,'Global shares had run 3.4% over target, past your 3% range. This brought them back.'],read:true}];
+ {id:'nvda',k:'Coming up',d:'Today',t:'Trimming Nvidia at the New York open',pv:`Nvidia is ${P(nvP)} of your portfolio, past your 3.5% limit.`,b:[`Nvidia has grown to ${P(nvP)} of your portfolio, past the 3.5% limit you set for any single holding.`,`It sits at Interactive Brokers, so we'll sell ${R(trim)} there at the New York open bring the money home and buy SA bonds at Sygnia, where you're furthest under target. The rands usually land in two to three working days. Nothing is needed from you. If you'd rather hold more Nvidia, raise your limit instead, or stop this one.`]},
+ {id:'week',k:'Weekly note',d:'Fri',t:'Your week, 30 Nov to 4 Dec',pv:'Monday\'s R25,000.00 went into bonds; everything else sat inside its range.',b:[`R25,000.00 landed in your Capitec account on Monday. We put ${R(14000)} into SA bonds at Sygnia and sent ${R(11000)} to Interactive Brokers for global bonds, the two areas furthest under target.`,`${R(1840.27)} of dividends from VT and Sygnia Itrix SWIX 40 went the same way.`,`Everything else sits inside its range, so we left it alone. Markets were quiet; the rand firmed slightly.`]},
+ {id:'luno',k:'Connected',d:'Thu',t:'Luno is connected',pv:'Your Bitcoin now counts with everything else.',b:[`We can now see the ${R(88140.20)} of Bitcoin in your Luno account. With the Ether on Binance, crypto is ${P(CL[5].p)} of your portfolio, inside your 5% limit.`,'That makes five accounts in one portfolio. Any move between them shows up here before it happens.']},
+ {id:'fill',k:'Worth doing',d:'Thu',t:'Use your TFSA allowance',pv:`${R(15000)} of this year's allowance is unused.`,b:[`${R(15000)} of this year's ${R(46000)} is unused. The tax year ends in ${toTaxEnd} days.`,"We'll move it from Capitec to your Sygnia tax-free account on 15 January unless you say otherwise."],a:'Fill it now'},
+ {id:'sda',k:'Worth doing',d:'Mon',t:'Offshore allowance resets soon',pv:`${R(1400000)} unused; resets in ${toJan} days.`,b:[`${R(1400000)} of your ${R(2000000)} allowance for this year is unused, and it resets in ${toJan} days.`,`You're at ${P(1-(CL[1].p+CL[2].p+CL[4].p))} offshore against a 65% target. Sending ${R(150000)} to Interactive Brokers would close most of the gap. We'll show you the exchange cost before anything moves.`],a:'Plan a transfer'},
+ {id:'reb',k:'Done',d:'3 Nov',t:'Rebalanced global shares',pv:'Global shares had run 3.4% over target.',b:[`We sold ${R(38000)} of Vanguard Total World at Interactive Brokers, brought the money home and bought the same amount of SA bonds at Sygnia.`,'Global shares had run 3.4% over target, past your 3% range. This brought them back.'],read:true}];
 let cur=waiting?'nvda':'week';
 const isRead=m=>m.id==='nvda'?!waiting:!!(m.read||readS[m.id]);
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
@@ -715,6 +723,8 @@ $('#master').setAttribute('aria-checked',pilot);
 function gauge(p,t,band){const sc=v=>Math.min(v/.6*100,100);return `<div class="gauge"><div class="track"></div><div class="band" style="left:${sc(Math.max(t-band,0))}%;width:${sc(t+band)-sc(Math.max(t-band,0))}%"></div><div class="tgt" style="left:${sc(t)}%"></div><div class="cur ${Math.abs(p-t)>band?'off':''}" style="left:${sc(p)}%"></div></div>`}
 function alloc(el,withGauge){const band=+$('#band').value/100;el.innerHTML=CL.map(k=>{const diff=k.p-k.t/100;const st=Math.abs(diff)<=band?`${P(k.p)} · target ${k.t}%`:`${P(k.p)} · ${diff<0?'under':'over'} by ${P(Math.abs(diff))}`;return `<div class="row"><div><b style="font-weight:500">${k.c}</b><p class="small num">${st}</p></div>${withGauge?gauge(k.p,k.t/100,band):'<div class="bar abar"><i style="width:'+(k.p/.6*100)+'%"></i><b class="tg" style="left:'+(k.t/100/.6*100)+'%" title="Target '+k.t+'%"></b></div>'}<div class="v num">${R(k.v)}</div></div>`}).join('')}
 $('#moneyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;$$('#moneyTabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$('#'+x.dataset.mt).hidden=!on})});
+$('#accs').innerHTML=ACC.map((k,i)=>`<div class="row"><div><b style="font-weight:500">${k.n}</b><p class="small">${k.d}</p></div><div class="bar"><i style="width:${(k.p*100).toFixed(1)}%"></i></div><div class="v num">${R(k.v)}<p class="small">${P(k.p)}</p></div></div>`).join('');
+$('#accAdd').onclick=()=>toast('Connecting another account is not in the prototype yet');
 $('#hold').innerHTML=`<thead><tr><th>Holding</th><th>Where</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>${[...H].sort((a,b)=>b.v-a.v).map(h=>`<tr><td><b style="font-weight:500">${h.n}</b> <span class="small">${h.t}</span></td><td class="small">${h.w}</td><td class="r num">${R(h.v)}</td><td class="r num">${P(h.v/T)}</td></tr>`).join('')}</tbody>`;
 
 /* autopilot */
@@ -727,27 +737,27 @@ function limits(){$('#o1').textContent=(+$('#lim1').value).toFixed(1)+'%';$('#o2
 $('#band').addEventListener('input',()=>{limits();alloc($('#mix'),true);alloc($('#alloc'),false)});
 /* Autopilot's trades: the recent log, plus five years of history for the Home chart */
 const TRADES=[
- {a:6,k:'cash',what:`Bought ${R(14000)} of Satrix SA Bond and ${R(11000)} of Vanguard Total Bond.`,why:'Your deposit landed. SA bonds were 1.0% under target, global bonds a touch under, so no selling was needed.'},
+ {a:6,k:'cash',what:`Bought ${R(14000)} of SA bonds at Sygnia and ${R(11000)} of Vanguard Total Bond at Interactive Brokers.`,why:'Your salary landed in Capitec. SA bonds were 1.0% under target, global bonds a touch under, so no selling was needed.'},
  {a:8,k:'cash',what:`Reinvested ${R(1840.27)} of dividends.`,why:'Same reasoning: the money went to the areas furthest under target.'},
- {a:22,k:'tlh',what:`Sold ${R(41200)} of Satrix Dividend Plus, bought the same amount of Satrix 40.`,why:`That realised a ${R(6214.90)} loss to offset gains this tax year, while keeping your SA exposure the same.`},
- {a:37,k:'reb',what:`Sold ${R(38000)} of Vanguard Total World, bought ${R(38000)} of Satrix SA Bond.`,why:'Global shares had run 3.4% over target, past your 3% range. This brought them back.'}];
+ {a:22,k:'tlh',what:`Sold ${R(41200)} of Sygnia Itrix SWIX 40, bought the same amount of Sygnia Itrix Top 40.`,why:`That realised a ${R(6214.90)} loss to offset gains this tax year, while keeping your SA exposure the same.`},
+ {a:37,k:'reb',what:`Sold ${R(38000)} of Vanguard Total World at Interactive Brokers, bought ${R(38000)} of SA bonds at Sygnia.`,why:'Global shares had run 3.4% over target, past your 3% range. This brought them back.'}];
 {
  let s3=29;const r3=()=>(s3=s3*16807%2147483647)/2147483647;
  const span=7*(N-1),wk=j=>7*(N-1-j),amt=(j,f)=>Math.round(S[j]*f/1000)*1000;
  const add=t=>{if(t.a>70&&t.a<=span&&TRADES.every(o=>Math.abs(o.a-t.a)>10))TRADES.push(t)};
  // TFSA: fill the rest of each year's allowance on 15 January
- for(let y=today.getFullYear();y>today.getFullYear()-6;y--){const lim=y>=2026?46000:36000,x=(12+Math.floor(r3()*9))*1000;add({a:-day(y,0,15),k:'tfsa',what:`Bought ${R(x)} of Satrix 40 in your TFSA.`,why:`That used the last of the year's ${R(lim)} tax-free allowance before 28 February.`})}
+ for(let y=today.getFullYear();y>today.getFullYear()-6;y--){const lim=y>=2026?46000:36000,x=(12+Math.floor(r3()*9))*1000;add({a:-day(y,0,15),k:'tfsa',what:`Bought ${R(x)} of Sygnia Itrix Top 40 in your TFSA.`,why:`That used the last of the year's ${R(lim)} tax-free allowance before 28 February.`})}
  // tax-loss harvests in the three sharpest four-week falls
  const falls=[];for(let j=4;j<N-11;j++){let g=1;for(let k=j-3;k<=j;k++)g*=1+RT[k];falls.push({j,c:g-1})}
  falls.sort((p,q)=>p.c-q.c);const picked=[];for(const f of falls){if(picked.length===3)break;if(picked.every(p=>Math.abs(p.j-f.j)>=26))picked.push(f)}
- const TL=[['Satrix Dividend Plus','Satrix 40'],['Vanguard S&P 500','Vanguard Total World'],['Satrix 40','Satrix Dividend Plus']];
+ const TL=[['Sygnia Itrix SWIX 40','Sygnia Itrix Top 40'],['Vanguard S&P 500','Vanguard Total World'],['Sygnia Itrix Top 40','Sygnia Itrix SWIX 40']];
  picked.forEach((f,k)=>{const x=amt(f.j,.03),loss=Math.round(x*-f.c*60)/100;add({a:wk(f.j)+2,k:'tlh',what:`Sold ${R(x)} of ${TL[k][0]}, bought the same amount of ${TL[k][1]}.`,why:`Markets fell ${P(-f.c)} in four weeks. Selling realised a ${R(loss)} loss to offset gains, and your exposure stayed the same.`})});
  // rebalances whenever something drifted out of its range
- const RB=[['Vanguard Total World','Satrix SA Bond','Global shares had run {x} over target, past your 3% range. This brought them back.',.012],
-  ['Satrix 40','Vanguard Total Bond','SA shares had run {x} over target, past your 3% range. This brought them back.',.012],
-  ['Vanguard Total World','Satrix 40','SA shares had slipped {x} under target after a weak spell for the JSE.',.012],
+ const RB=[['Vanguard Total World at Interactive Brokers','SA bonds at Sygnia','Global shares had run {x} over target, past your 3% range. This brought them back.',.012],
+  ['Sygnia Itrix Top 40','Vanguard Total Bond','SA shares had run {x} over target, past your 3% range. This brought them back.',.012],
+  ['Vanguard Total World','Sygnia Itrix Top 40','SA shares had slipped {x} under target after a weak spell for the JSE.',.012],
   ['Vanguard Total Bond','Vanguard Total World','Global shares had slipped {x} under target after the sell-off.',.012],
-  ['Bitcoin','Money market','Crypto had run {x} over target, past your 3% range. We took it back to 5%.',.004]];
+  ['Bitcoin at Luno','cash in Capitec','Crypto had run {x} over target, past your 3% range. We took it back to 5%.',.004]];
  for(let j=6+Math.floor(r3()*6);j<N-10;j+=9+Math.floor(r3()*8)){const p=RB[Math.floor(r3()*RB.length)],x=amt(j,p[3]+r3()*.012);add({a:wk(j)+Math.floor(r3()*5),k:'reb',what:`Sold ${R(x)} of ${p[0]}, bought ${R(x)} of ${p[1]}.`,why:p[2].replace('{x}',(3.1+r3()*1.4).toFixed(1)+'%')})}
  TRADES.sort((p,q)=>p.a-q.a);
 }
@@ -862,8 +872,8 @@ const STOPPED=`Stopped. We won't trim Nvidia, so it stays at ${P(nvP)} of your p
 const janY=()=>today.getFullYear()+(today.getMonth()===0&&today.getDate()<15?0:1);
 /* what Autopilot will do next, for the strip after today on the Home chart */
 function nextMoves(){const out=[],ny=mstat(MK.find(m=>m.k==='New York'));
- if(waiting)out.push({a:-(ny.open?.3:Math.max(.3,ny.left/86400)),k:'trim',when:ny.open?'Today, New York is open':'At the next New York open',what:`Sell ${R(trim)} of Nvidia at Interactive Brokers, buy SA bonds.`,why:'Goes ahead on its own unless you stop it. Nvidia is past your 3.5% single-holding limit.'});
- if(!tfsaStop){const jy=janY();out.push({a:-day(jy,0,15),k:'tfsa',when:fmtD(new Date(jy,0,15)),what:`Fill your TFSA with the last ${R(15000)}.`,why:'Goes ahead on its own unless you stop it. From your money market balance, before the tax year ends on 28 February.'})}
+ if(waiting)out.push({a:-(ny.open?.3:Math.max(.3,ny.left/86400)),k:'trim',when:ny.open?'Today, New York is open':'At the next New York open',what:`Sell ${R(trim)} of Nvidia at Interactive Brokers, buy SA bonds at Sygnia.`,why:'Goes ahead on its own unless you stop it. Nvidia is past your 3.5% single-holding limit.'});
+ if(!tfsaStop){const jy=janY();out.push({a:-day(jy,0,15),k:'tfsa',when:fmtD(new Date(jy,0,15)),what:`Fill your TFSA with the last ${R(15000)}.`,why:'Goes ahead on its own unless you stop it. From Capitec into your Sygnia tax-free account, before the tax year ends on 28 February.'})}
  return out}
 /* a small ring that empties as the notice window runs out: 24 hours for a trade, 6 weeks for the TFSA fill */
 const tmr=f=>`<svg class="tmr" viewBox="0 0 16 16" aria-hidden="true"><circle class="tr" cx="8" cy="8" r="6"/>${f>0?`<circle class="ta" cx="8" cy="8" r="6" pathLength="100" stroke-dasharray="${(Math.min(f,1)*100).toFixed(2)} 100" transform="rotate(-90 8 8)"/>`:''}</svg>`;
@@ -941,7 +951,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').cl
 const menu=$('#menu');let tt;
 function showMenu(open,btn){menu.hidden=!open;$$('[data-menu]').forEach(b=>b.setAttribute('aria-expanded',open&&b===btn));if(open)menu.querySelector('.mi').focus()}
 $$('[data-menu]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();showMenu(menu.hidden,b)}));
-menu.addEventListener('click',e=>{const it=e.target.closest('.mi');if(!it)return;showMenu(false);if(it.hasAttribute('data-soon')){const t=$('#toast');t.textContent=it.firstChild.textContent.trim()+' is not in the prototype yet';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}});
+menu.addEventListener('click',e=>{const it=e.target.closest('.mi');if(!it)return;showMenu(false);if(it.hasAttribute('data-accounts')){location.hash='#home';requestAnimationFrame(()=>$('[data-wg=accounts]').scrollIntoView({behavior:'smooth',block:'start'}))}if(it.hasAttribute('data-soon')){const t=$('#toast');t.textContent=it.firstChild.textContent.trim()+' is not in the prototype yet';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}});
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))showMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').classList.remove('on');showMenu(false)}});
 

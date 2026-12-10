@@ -1,6 +1,6 @@
 # WealthOS prototype
 
-A clickable prototype of a calm, SA-first investing app: one portfolio across JSE, US, TFSA/RA and crypto, run by an Autopilot that works within your rules and asks before anything outside them.
+A clickable prototype of a calm, SA-first investing app: one portfolio across the accounts you already have (Interactive Brokers, Sygnia, Capitec, Luno and Binance in the sample), run by an Autopilot that trades through them within your rules.
 
 All data is sample data. Nothing is traded.
 
