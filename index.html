@@ -279,6 +279,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:6px;bac
 .menu .mh .av{width:40px;height:40px;font-size:15px}
 .mi{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:9px;min-height:44px;font-size:15px}
 .mi:hover{background:var(--panel)}
+a.mi{color:var(--ink);text-decoration:none}
 .mi span{color:var(--mute);font-size:13px}
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:40;white-space:nowrap}
@@ -328,6 +329,62 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:6px;bac
 .imsg p+p{margin-top:12px}
 .back{display:none}
 .tabs{display:none}
+.twrap{max-width:720px}
+.thread{margin-top:32px;display:flex;flex-direction:column;gap:20px}
+.tday{text-align:center;font-size:12px;color:var(--faint);margin:8px 0 -4px}
+.tm-me{align-self:flex-end;max-width:70%;background:var(--panel);border-radius:18px 18px 4px 18px;padding:10px 16px;font-size:15px}
+.tm-ap{font-size:17px;line-height:1.5;letter-spacing:-.005em}
+.tm-ap p+p{margin-top:8px}
+.tm-ap .who{font-size:13px;color:var(--mute);margin-bottom:6px}
+.tm-ap .small{font-size:14px}
+.steps{list-style:none;margin:0;padding:0;font-size:14px;color:var(--faint);display:flex;flex-direction:column;gap:2px}
+.steps li::before{content:"\2022";display:inline-block;width:18px}
+.steps li.ok{color:var(--mute)}
+.steps li.ok::before{content:"\2713";color:var(--ink)}
+.tcard{background-color:var(--card);background-image:var(--grain);border-radius:14px;padding:20px 22px}
+.tcard .q{font-weight:600;font-size:16px;line-height:1.35}
+.tcard .q+.small{margin-top:4px}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.opt{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:12px;padding:12px 14px;background:var(--bg)}
+.opt b{font-weight:600;font-size:15px}
+.opt span{font-size:13px;color:var(--mute);line-height:1.4}
+.opt:hover:not(:disabled){background:var(--panel2)}
+.opt .tag{margin-left:6px}
+.opt.pick{background:var(--ink);color:var(--bg)}
+.opt.pick span{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.opt.pick .tag{border-color:var(--bg)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.pick){opacity:.45}
+.tsec+.tsec{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.tsec h3{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 8px}
+.tsec .acc{font-weight:600;font-size:16px}
+.nope{list-style:none;margin:10px 0 0;padding:0;font-size:13px;color:var(--faint)}
+.ord{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.ord:first-of-type{border-top:0;padding-top:0}
+.ord .n{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.ord b{font-weight:500;font-variant-numeric:tabular-nums}
+.ord .st{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right}
+.ord .st.ok{color:var(--up)}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) auto 18px auto;gap:12px;padding:6px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.ba span:nth-child(2){color:var(--mute)}
+.ba span:nth-child(3){color:var(--faint);text-align:center}
+.ba span:nth-child(4){font-weight:600;text-align:right}
+.rules{margin-top:10px;font-size:13px;color:var(--mute)}
+.tcard .acts{margin-top:18px}
+.tcard.old{opacity:.5}
+.tcard.old .acts{display:none}
+.tdone{font-size:13px;color:var(--mute);margin-top:14px}
+.composer{position:sticky;bottom:0;margin-top:28px;padding:20px 0 24px;background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.sugg:empty{display:none}
+.chip{border:0;border-radius:999px;background:var(--panel);padding:8px 14px;font-size:14px;font-weight:500;min-height:36px}
+.chip:hover{background:var(--panel2)}
+.cbar{display:flex;gap:8px;align-items:center}
+.cbar input{flex:1;height:52px;border:0;border-radius:999px;background:var(--panel);padding:0 20px;font-size:16px;outline:none}
+.cbar input:focus{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.send{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:20px;font-weight:600}
+.send:disabled{opacity:.35;cursor:default}
+.tabs button{border:0;background:none;font:inherit}
 @media(max-width:860px){
 .menu{left:auto;right:12px;top:62px;bottom:auto;width:min(290px,calc(100vw - 24px))}
 .app{grid-template-columns:minmax(0,1fr)}
@@ -338,8 +395,15 @@ main{padding:32px 20px 120px}
 .inbox.open .ilist{display:none}
 .inbox:not(.open) .imsg{display:none}
 .back{display:inline-flex;align-items:center;margin-bottom:14px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
-.tabs a{text-align:center;padding:12px 4px;font-size:14px;font-weight:500;color:var(--mute);text-decoration:none;border-radius:10px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs a,.tabs .tabmore{text-align:center;padding:12px 4px;font-size:14px;font-weight:500;color:var(--mute);text-decoration:none;border-radius:10px}
+.tabs .tabmore.on{color:var(--ink);background:var(--panel)}
+.tabs a.tradebtn,.tabs a.tradebtn.on{justify-self:center;width:56px;height:56px;padding:0;margin-top:-26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg)}
+.tradebtn svg{width:26px;height:26px}
+.tabs a.tradebtn.on{box-shadow:0 0 0 5px var(--bg),0 0 0 7px var(--ink)}
+#moremenu{left:auto;right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:220px}
+.composer{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.tm-me{max-width:85%}
 .tabs a.on{color:var(--ink);background:var(--panel)}
 .grid2,.ideas{grid-template-columns:minmax(0,1fr)}
 .fig{height:260px}
@@ -349,10 +413,10 @@ main{padding:32px 20px 120px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* grain on every filled surface: dark specks on light fills, light specks on dark ones (kept last so it wins) */
-.nav a.on,.nav a:hover,.btn.ghost,.ranges button.on,.wg .ranges button.on,.wg .lane,.wg-rm,.gauge .band,.risk-scale i,.sw,.bar,.idea,.sheet .card,.me:hover,.av,.menu,.mi:hover,.lane,.pill,.ilist button:hover,.ilist button.on,.imsg,.tabs a.on,.seg{background-image:var(--grain)}
+.nav a.on,.nav a:hover,.btn.ghost,.ranges button.on,.wg .ranges button.on,.wg .lane,.wg-rm,.gauge .band,.risk-scale i,.sw,.bar,.idea,.sheet .card,.me:hover,.av,.menu,.mi:hover,.lane,.pill,.chip,.cbar input,.tm-me,.ilist button:hover,.ilist button.on,.imsg,.tabs a.on,.seg{background-image:var(--grain)}
 input[type=range]::-webkit-slider-runnable-track{background-image:var(--grain)}
 input[type=range]::-moz-range-track{background-image:var(--grain)}
-.btn,.idea.on,.risk-scale i.at,.risk-scale i.lo,.bar i,.toast,.badge,.fill,.fill.past,.sw[aria-checked=true],.appr .btn:hover{background-image:var(--grain-inv)}
+.send,.opt.pick,.tabs a.tradebtn,.btn,.idea.on,.risk-scale i.at,.risk-scale i.lo,.bar i,.toast,.badge,.fill,.fill.past,.sw[aria-checked=true],.appr .btn:hover{background-image:var(--grain-inv)}
 .btn.ghost{background-image:var(--grain)}
 </style>
 </head>
@@ -363,6 +427,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
     <a class="brand" href="#home"><svg class="logo" role="img" aria-label="WealthOS"><use href="#wave"/></svg><span class="word">WealthOS</span></a>
     <nav class="nav" aria-label="Main">
       <a href="#home" data-r="home">Home</a>
+      <a href="#trade" data-r="trade">Trade</a>
       <a href="#inbox" data-r="inbox">Inbox <span class="cnt num" data-count></span></a>
       <a href="#autopilot" data-r="autopilot">Autopilot <span class="pst"><span data-status-word></span><span class="light" data-light></span></span></a>
       <a href="#research" data-r="research">Research</a>
@@ -441,6 +506,19 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
 
     </section>
 
+    <!-- TRADE -->
+    <section class="view" id="v-trade">
+      <div class="twrap">
+        <h1>Trade</h1>
+        <p class="sub">Tell Autopilot what you want. It works out where and how across your accounts, and checks with you before anything moves.</p>
+        <div class="thread" id="thread" aria-live="polite"></div>
+        <form class="composer" id="composer" autocomplete="off">
+          <div class="sugg" id="sugg"><button type="button" class="chip" data-fill="Add 5% Anthropic to my portfolio">Add 5% Anthropic to my portfolio</button></div>
+          <div class="cbar"><input id="ask" type="text" placeholder="Tell Autopilot what you want." aria-label="Tell Autopilot what you want"><button class="send" type="submit" aria-label="Send">&#8593;</button></div>
+        </form>
+      </div>
+    </section>
+
     <!-- INBOX -->
     <section class="view" id="v-inbox">
       <h1>Inbox</h1>
@@ -477,7 +555,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
         <div class="card">
           <h2>Your limits</h2>
           <div class="field"><label for="lim1">Largest single holding</label><output id="o1" class="num"></output><input type="range" id="lim1" min="2" max="10" step="0.5" value="3.5"></div>
-          <div class="field"><label for="lim2">Most in crypto</label><output id="o2" class="num"></output><input type="range" id="lim2" min="0" max="15" step="1" value="5"></div>
+          <div class="field"><label for="lim2">Most in crypto</label><output id="o2" class="num"></output><input type="range" id="lim2" min="0" max="15" step="1" value="7"></div>
           <div class="field"><label for="lim3">Give me time to stop any trade over</label><output id="o3" class="num"></output><input type="range" id="lim3" min="10000" max="200000" step="5000" value="50000"></div>
         </div>
       </div>
@@ -522,7 +600,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
   </main>
 
   <nav class="tabs" aria-label="Main">
-    <a href="#home" data-r="home">Home</a><a href="#inbox" data-r="inbox">Inbox <span class="badge" data-count></span></a><a href="#autopilot" data-r="autopilot">Autopilot</a><a href="#research" data-r="research">Research</a><a href="#plan" data-r="plan">Plan</a>
+    <a href="#home" data-r="home">Home</a><a href="#inbox" data-r="inbox">Inbox <span class="badge" data-count></span></a><a href="#trade" data-r="trade" class="tradebtn" aria-label="Trade"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 11.5C8.6 11.5 8.4 20.5 11 20.5S13.4 11.5 16 11.5 18.4 20.5 21 20.5 23.4 11.5 26 11.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="#autopilot" data-r="autopilot">Autopilot</a><button class="tabmore" data-more aria-haspopup="menu" aria-expanded="false">More</button>
   </nav>
 </div>
 
@@ -535,6 +613,12 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
   <button class="mi" role="menuitem" data-open-settings>Settings</button>
   <hr>
   <button class="mi" role="menuitem" data-soon>Sign out</button>
+</div>
+<div class="menu" id="moremenu" role="menu" hidden>
+  <a class="mi" role="menuitem" href="#research">Research</a>
+  <a class="mi" role="menuitem" href="#plan">Plan</a>
+  <hr>
+  <button class="mi" role="menuitem" data-open-settings>Settings</button>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -565,13 +649,13 @@ const H=[
  {t:'SYGSW4',n:'Sygnia Itrix SWIX 40',c:'SA shares',w:'Sygnia',v:224898.10},
  {t:'',n:'SA bond index fund',c:'SA bonds',w:'Sygnia',v:258610.40},
  {t:'BND',n:'Vanguard Total Bond',c:'Global bonds',w:'Interactive Brokers',v:198044.70},
- {t:'',n:'Savings account',c:'Cash',w:'Capitec',v:108276.33},
- {t:'BTC',n:'Bitcoin',c:'Crypto',w:'Luno',v:88140.20},
+ {t:'',n:'Savings account',c:'Cash',w:'Capitec',v:78425.99},
+ {t:'BTC',n:'Bitcoin',c:'Crypto',w:'Luno',v:117990.54},
  {t:'ETH',n:'Ether',c:'Crypto',w:'Binance',v:24066.45}];
 /* the accounts you've connected: we read them and trade through them, they keep the money */
 const ACC=[{n:'Interactive Brokers',l:'ibkr',d:'Global shares and bonds, in dollars'},{n:'Sygnia',l:'sygnia',d:'SA shares and bonds, with your tax-free account'},{n:'Capitec',l:'capitec',pad:1,d:'Cash, where your salary lands'},{n:'Luno',l:'luno',d:'Bitcoin'},{n:'Binance',l:'binance',pad:1,d:'Ether'}];
 const T=H.reduce((a,h)=>a+h.v,0);
-const CL=[{c:'Global shares',t:53},{c:'SA shares',t:17},{c:'SA bonds',t:12},{c:'Global bonds',t:8},{c:'Cash',t:5},{c:'Crypto',t:5}];
+const CL=[{c:'Global shares',t:53},{c:'SA shares',t:17},{c:'SA bonds',t:12},{c:'Global bonds',t:8},{c:'Cash',t:4},{c:'Crypto',t:6}];
 CL.forEach(k=>{k.v=H.filter(h=>h.c===k.c).reduce((a,h)=>a+h.v,0);k.p=k.v/T});
 ACC.forEach(k=>{k.v=H.filter(h=>h.w.split(',')[0]===k.n).reduce((a,h)=>a+h.v,0);k.p=k.v/T});
 const nv=H.find(h=>h.t==='NVDA'), nvP=nv.v/T;
@@ -694,7 +778,7 @@ const readS=store.get('read',{});
 const MSG=[
  {id:'nvda',k:'Coming up',d:'Today',t:'Trimming Nvidia at the New York open',pv:`Nvidia is ${P(nvP)} of your portfolio, past your 3.5% limit.`,b:[`Nvidia has grown to ${P(nvP)} of your portfolio, past the 3.5% limit you set for any single holding.`,`It sits at Interactive Brokers, so we'll sell ${R(trim)} there at the New York open bring the money home and buy SA bonds at Sygnia, where you're furthest under target. The rands usually land in two to three working days. Nothing is needed from you. If you'd rather hold more Nvidia, raise your limit instead, or stop this one.`]},
  {id:'week',k:'Weekly note',d:'Fri',t:'Your week, 30 Nov to 4 Dec',pv:'Monday\'s R25,000.00 went into bonds; everything else sat inside its range.',b:[`R25,000.00 landed in your Capitec account on Monday. We put ${R(14000)} into SA bonds at Sygnia and sent ${R(11000)} to Interactive Brokers for global bonds, the two areas furthest under target.`,`${R(1840.27)} of dividends from VT and Sygnia Itrix SWIX 40 went the same way.`,`Everything else sits inside its range, so we left it alone. Markets were quiet; the rand firmed slightly.`]},
- {id:'luno',k:'Connected',d:'Thu',t:'Luno is connected',pv:'Your Bitcoin now counts with everything else.',b:[`We can now see the ${R(88140.20)} of Bitcoin in your Luno account. With the Ether on Binance, crypto is ${P(CL[5].p)} of your portfolio, inside your 5% limit.`,'That makes five accounts in one portfolio. Any move between them shows up here before it happens.']},
+ {id:'luno',k:'Connected',d:'Thu',t:'Luno is connected',pv:'Your Bitcoin now counts with everything else.',b:[`We can now see the ${R(88140.20)} of Bitcoin in your Luno account. With the Ether on Binance, crypto is ${P((88140.20+24066.45)/T)} of your portfolio, inside your 5% limit.`,'That makes five accounts in one portfolio. Any move between them shows up here before it happens.']},
  {id:'fill',k:'Worth doing',d:'Thu',t:'Use your TFSA allowance',pv:`${R(15000)} of this year's allowance is unused.`,b:[`${R(15000)} of this year's ${R(46000)} is unused. The tax year ends in ${toTaxEnd} days.`,"We'll move it from Capitec to your Sygnia tax-free account on 15 January unless you say otherwise."],a:'Fill it now'},
  {id:'sda',k:'Worth doing',d:'Mon',t:'Offshore allowance resets soon',pv:`${R(1400000)} unused; resets in ${toJan} days.`,b:[`${R(1400000)} of your ${R(2000000)} allowance for this year is unused, and it resets in ${toJan} days.`,`You're at ${P(1-(CL[1].p+CL[2].p+CL[4].p))} offshore against a 65% target. Sending ${R(150000)} to Interactive Brokers would close most of the gap. We'll show you the exchange cost before anything moves.`],a:'Plan a transfer'},
  {id:'reb',k:'Done',d:'3 Nov',t:'Rebalanced global shares',pv:'Global shares had run 3.4% over target.',b:[`We sold ${R(38000)} of Vanguard Total World at Interactive Brokers, brought the money home and bought the same amount of SA bonds at Sygnia.`,'Global shares had run 3.4% over target, past your 3% range. This brought them back.'],read:true}];
@@ -756,6 +840,7 @@ function limits(){$('#o1').textContent=(+$('#lim1').value).toFixed(1)+'%';$('#o2
 $('#band').addEventListener('input',()=>{limits();alloc($('#mix'),true);alloc($('#alloc'),false)});
 /* Autopilot's trades: the recent log, plus five years of history for the Home chart */
 const TRADES=[
+ {a:3,k:'buy',what:`Bought ${R(29850.34)} of Bitcoin at Luno, from Capitec.`,why:'You asked for Bitcoin at 5% and raised your crypto limit to 7%. Targets moved to match: crypto 6%, cash 4%.'},
  {a:6,k:'cash',what:`Bought ${R(14000)} of SA bonds at Sygnia and ${R(11000)} of Vanguard Total Bond at Interactive Brokers.`,why:'Your salary landed in Capitec. SA bonds were 1.0% under target, global bonds a touch under, so no selling was needed.'},
  {a:8,k:'cash',what:`Reinvested ${R(1840.27)} of dividends.`,why:'Same reasoning: the money went to the areas furthest under target.'},
  {a:22,k:'tlh',what:`Sold ${R(41200)} of Sygnia Itrix SWIX 40, bought the same amount of Sygnia Itrix Top 40.`,why:`That realised a ${R(6214.90)} loss to offset gains this tax year, while keeping your SA exposure the same.`},
@@ -958,8 +1043,8 @@ $('#wgs').addEventListener('click',e=>{
 wgRender();
 
 /* routing, settings */
-const views=['home','inbox','autopilot','research','plan'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===v));window.scrollTo(0,0);if(v==='home'){drawNW();styleCard();moodCard()}if(v==='inbox'){$('#inbox').classList.remove('open');renderInbox()}if(v==='plan')plan()}
+const views=['home','trade','inbox','autopilot','research','plan'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===v));window.scrollTo(0,0);if(v==='home'){drawNW();styleCard();moodCard()}if(v==='inbox'){$('#inbox').classList.remove('open');renderInbox()}if(v==='plan')plan();$$('[data-more]').forEach(b=>b.classList.toggle('on',v==='research'||v==='plan'));if(v==='trade')tradeEnter()}
 window.addEventListener('hashchange',route);
 let dark=store.get('dark',false);
 function theme(){document.documentElement.classList.toggle('dark',dark);$('#darkSw').setAttribute('aria-checked',dark)}
@@ -973,6 +1058,113 @@ $$('[data-menu]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
 menu.addEventListener('click',e=>{const it=e.target.closest('.mi');if(!it)return;showMenu(false);if(it.hasAttribute('data-accounts')){location.hash='#home';setTimeout(()=>$('[data-wg=accounts]').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(it.hasAttribute('data-soon')){const t=$('#toast');t.textContent=it.firstChild.textContent.trim()+' is not in the prototype yet';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}});
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))showMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').classList.remove('on');showMenu(false)}});
+
+/* TRADE: tell Autopilot what you want; it plans across your accounts, asks, then places the orders (scripted demo, resets on load) */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const thread=$('#thread'),ask=$('#ask');
+const ib=H.find(h=>h.t==='VOO'),bnd=H.find(h=>h.t==='BND'),cap=H.find(h=>h.w==='Capitec');
+const GS=CL[0].v,TECH=['NVDA','ASML','MSFT'].reduce((a,t)=>a+H.find(h=>h.t===t).v,0);
+const dayName=dt=>dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const meH=t=>`<div class="tm-me"><p>${esc(t)}</p></div>`;
+const apH=h=>`<div class="tm-ap">${h}</div>`;
+const stepsH=(l,n)=>`<div class="tm-ap"><p class="who">Autopilot</p><ul class="steps">${l.map((x,i)=>`<li class="${i<n?'ok':''}">${x}</li>`).join('')}</ul></div>`;
+const choiceH=(q,note,opts,pick)=>`<div class="tcard"><p class="q">${q}</p>${note?`<p class="small">${note}</p>`:''}<div class="opts">${opts.map(o=>`<button class="opt${pick===o.k?' pick':''}" data-opt="${o.k}"${pick?' disabled':''}><b>${o.label}${o.rec?'<span class="tag">Recommended</span>':''}</b><span>${o.desc}</span></button>`).join('')}</div></div>`;
+const ordH=(o,i,st)=>`<div class="ord"><span class="n">${i+1}</span><div><b>${o.what}</b><p class="small">${o.acc} · ${o.when}</p></div><span class="st${st===o.end?' ok':''}">${st}</span></div>`;
+const baH=r=>`<div class="ba"><span>${r[0]}</span><span>${r[1]}</span><span>&rarr;</span><span>${r[2]}</span></div>`;
+const planH=(p,done)=>`<div class="tcard plan"><div class="tsec"><h3>Where</h3><p class="acc">${p.acc}</p><p class="small">${p.why}</p><ul class="nope">${p.nope.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="tsec"><h3>Orders</h3>${p.orders.map((o,i)=>ordH(o,i,done?o.end:'Ready')).join('')}</div>
+<div class="tsec"><h3>Before and after</h3>${p.rows.map(baH).join('')}${p.rules.length?`<p class="rules">${p.rules.join(' · ')}</p>`:''}</div>
+${done?`<p class="tdone">${done}</p>`:'<div class="acts"><button class="btn" data-place>Place orders</button><button class="btn ghost" data-change>Change something</button></div>'}</div>`;
+const NOPE_US=['Sygnia: SA funds only','Capitec: a bank account','Luno and Binance: crypto only'];
+
+/* the past conversation: Monday's Bitcoin top-up */
+function pastBTC(){
+ const mon=ago(3),b0=88140.20,eth=24066.45,c0=108276.33,add=29850.34;
+ const p={acc:'Luno',why:'It holds your Bitcoin and buys in rands, straight from Capitec. Binance would need a currency conversion first.',nope:['Interactive Brokers and Sygnia: no crypto','Binance: possible, but costs a conversion'],
+  orders:[{what:`Send ${R(add)} from Capitec to Luno`,acc:'Capitec',when:'Instant EFT',end:'Landed'},{what:`Buy ${R(add)} of Bitcoin`,acc:'Luno',when:'Once the money lands',end:'Filled'}],
+  rows:[['Bitcoin',P(b0/T),P((b0+add)/T)],['All crypto',P((b0+eth)/T),P((b0+eth+add)/T)],['Cash',P(c0/T),P((c0-add)/T)]],
+  rules:['Crypto limit 5% → 7%','Targets: crypto 6%, cash 4%']};
+ return `<p class="tday">${dayName(mon)}</p>`+meH('Increase my Bitcoin to 5%')+stepsH(['Read your 5 accounts','Your Bitcoin is at Luno','Checked your rules: one thing to settle'],3)
+  +apH(`<p>Bitcoin is ${P(b0/T)} of your portfolio, all at Luno. Getting to 5% means buying ${R(add)}.</p>`)
+  +choiceH(`That puts crypto at ${P((b0+eth+add)/T)}, past your 5% limit.`,'',[{k:'raise',label:'Raise my crypto limit to 7%',desc:`Keep your Ether. Crypto goes to ${P((b0+eth+add)/T)}.`},{k:'eth',label:'Move my Ether into Bitcoin instead',desc:`Sell ${R(eth)} of Ether on Binance. Crypto stays at ${P((b0+eth)/T)}.`}],'raise')
+  +apH(`<p>Done. We'll also move your crypto target to 6% and cash to 4%, so we don't sell it straight back. Here's the plan.</p>`)
+  +planH(p,`Approved and filled on ${mon.toLocaleDateString('en-GB',{weekday:'long'})}.`);
+}
+
+/* the live script: Anthropic */
+const st={started:false,limit:null,fund:null,placed:false,busy:false,pending:null,plan:null};
+const X=()=>st.limit==='keep'?Math.round(T*.035*100)/100:Math.round(T*.05*100)/100;
+function nyWhen(){const m=mstat(MK.find(m=>m.k==='New York'));return m.open?'Now, New York is open':'At the New York open'}
+function anthPlan(){
+ const x=X(),f=st.fund,ny=nyWhen(),pc=v=>P(v/T),rules=[];
+ if(st.limit==='raise')rules.push('Single-company limit 3.5% → 5%'+(waiting?" (Nvidia's trim is called off)":''));
+ const largest=x>nv.v?`Anthropic ${pc(x)}`:`Nvidia ${pc(nv.v)}`;
+ let orders,rows=[['Tech you own directly',pc(TECH),pc(TECH+x)],['Largest single company',`Nvidia ${pc(nv.v)}`,largest]];
+ const buy={what:`Buy ${R(x)} of Anthropic`,acc:'Interactive Brokers',when:'Once 1 fills',end:'Filled'};
+ if(f==='sell'){orders=[{what:`Sell ${R(x)} of Vanguard S&P 500`,acc:'Interactive Brokers',when:ny,end:'Filled'},buy];rows.unshift(['Global shares',pc(GS),pc(GS)])}
+ else if(f==='risk'){orders=[{what:`Sell ${R(x)} of Vanguard Total Bond`,acc:'Interactive Brokers',when:ny,end:'Filled'},buy];const d=Math.round(x/T*100);
+  rows.unshift(['Global shares',pc(GS),pc(GS+x)],['Global bonds',pc(bnd.v),pc(bnd.v-x)]);rules.push(`Targets: global shares ${CL[0].t}% → ${CL[0].t+d}%, global bonds ${CL[3].t}% → ${CL[3].t-d}%`)}
+ else{const c=Math.min(cap.v,x),rest=Math.round((x-c)*100)/100,d=Math.round(c/T*100);orders=[{what:`Send ${R(c)} from Capitec to Interactive Brokers`,acc:'Capitec',when:'Uses your offshore allowance · 2–3 working days',end:'Landed'}];
+  if(rest>0)orders.push({what:`Sell ${R(rest)} of Vanguard S&P 500`,acc:'Interactive Brokers',when:ny,end:'Filled'});orders.push({...buy,when:'Once the money is there'});
+  rows.unshift(['Global shares',pc(GS),pc(GS+c)],['Cash',pc(cap.v),pc(cap.v-c)]);rules.push(`Targets: global shares ${CL[0].t}% → ${CL[0].t+d}%, cash ${CL[4].t}% → ${Math.max(0,CL[4].t-d)}%`)}
+ return{acc:'Interactive Brokers',why:'The only one of your accounts that can buy US shares, and your dollars are already there.',nope:NOPE_US,orders,rows,rules};
+}
+const LIMIT_OPTS=()=>[{k:'raise',kw:/raise|5 ?%|five/i,label:'Raise my limit to 5%',desc:waiting?`Nvidia, at ${P(nvP)}, would then fit too, so we'd call off its trim.`:'Applies to every company you hold.'},{k:'keep',kw:/keep|3\.5/i,label:'Keep 3.5%',desc:`Buy ${R(Math.round(T*.035*100)/100)} of Anthropic instead.`}];
+const FUND_OPTS=()=>[{k:'sell',kw:/s&p|voo|sell (the )?s|recommend/i,rec:true,label:'Sell Vanguard S&P 500',desc:'Same account, already in dollars. Your mix stays exactly as it is.'},
+ {k:'risk',kw:/bond|risk|target|tech/i,label:'Sell bonds, take more risk',desc:`Sell Vanguard Total Bond. Global shares go to ${P((GS+X())/T)} and we raise that target to match.`},
+ {k:'cash',kw:/cash|capitec|rand/i,label:'Use my cash in Capitec',desc:`Send ${R(cap.v)} offshore, 2–3 working days. Leaves you no cash on hand.`}];
+function add(h){thread.insertAdjacentHTML('beforeend',h);const el=thread.lastElementChild;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});return el}
+async function steps(l){const el=add(stepsH(l,0));for(const li of el.querySelectorAll('li')){await wait(650);li.classList.add('ok')}await wait(300)}
+function choose(q,note,opts){const el=add(choiceH(q,note,opts));return new Promise(res=>{st.pending={opts,pick:k=>{el.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.toggle('pick',b.dataset.opt===k)});st.pending=null;res(k)}};el.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(b&&st.pending)st.pending.pick(b.dataset.opt)})})}
+function showPlan(){$$('#thread .plan.live').forEach(c=>c.classList.add('old'));st.plan=anthPlan();add(planH(st.plan)).classList.add('live')}
+function busy(b){st.busy=b;ask.disabled=b;$('#composer .send').disabled=b}
+function sugg(){$('#sugg').innerHTML=st.started?'':'<button type="button" class="chip" data-fill="Add 5% Anthropic to my portfolio">Add 5% Anthropic to my portfolio</button>'}
+async function runAnth(text){
+ st.started=true;sugg();busy(true);add(meH(text));
+ await steps(['Read your 5 accounts','Anthropic trades on Nasdaq (sample listing)','Checked your rules: two things to settle']);
+ add(apH(`<p>We can do that. 5% of your portfolio is ${R(T*.05)}. Two things to settle first.</p>`));busy(false);
+ st.limit=await choose('5% is past your 3.5% limit for any one company.','',LIMIT_OPTS());
+ await wait(350);
+ st.fund=await choose(`How should we pay for it?`,`Interactive Brokers has no spare cash, and adding new money on top would push global shares past your 3% range. We'd only sell it back.`,FUND_OPTS());
+ busy(true);await wait(500);add(apH(`<p>Here's the plan. Nothing moves until you place it.</p>`));showPlan();busy(false);
+}
+async function place(){
+ if(st.placed||st.busy)return;st.placed=true;busy(true);
+ const card=$$('#thread .plan.live').pop();card.querySelector('.acts').remove();
+ if(st.limit==='raise'){$('#lim1').value=5;limits();if(waiting){trimStop=false;resolve('Your single-company limit is now 5%. Nvidia is within it, so the trim is off.')}}
+ const rows=card.querySelectorAll('.ord .st');
+ for(let i=0;i<st.plan.orders.length;i++){const o=st.plan.orders[i],s=rows[i];s.textContent=o.acc==='Capitec'?'Sending':'Sent to '+o.acc;await wait(1100);s.textContent=o.end;s.classList.add('ok');await wait(300)}
+ const x=X();
+ add(apH(`<p>Done. Anthropic is ${P(x/T)} of your portfolio, at Interactive Brokers.</p><p class="small">Sped up for the demo. In real life the orders go at the New York open${st.fund==='cash'?', after the transfer lands':''}.</p>`));
+ MSG.unshift({id:'anth',k:'Done',d:'Today',t:'Bought Anthropic',pv:`${P(x/T)} of your portfolio, at Interactive Brokers.`,b:[`We bought ${R(x)} of Anthropic at Interactive Brokers, as you asked.`,st.plan.orders.slice(0,-1).map(o=>o.what+'.').join(' ')+(st.plan.rules.length?' '+st.plan.rules.join('. ')+'.':'')]});
+ renderInbox();
+ TRADES.push({a:.05,k:'buy',what:`Bought ${R(x)} of Anthropic at Interactive Brokers.`,why:'You asked for it on the Trade tab.'});
+ toast('Orders filled');busy(false);
+}
+function nudge(){add(apH(`<p>In this demo, Autopilot knows one request so far.</p>`));$('#sugg').innerHTML='<button type="button" class="chip" data-fill="Add 5% Anthropic to my portfolio">Add 5% Anthropic to my portfolio</button>'}
+function onAsk(text){
+ if(st.busy||!text.trim())return;
+ if(/bitcoin|btc/i.test(text)){add(meH(text));add(apH(`<p>That one's done. See ${ago(3).toLocaleDateString('en-GB',{weekday:'long'})} above.</p>`));return}
+ if(!st.started){if(/anthropic/i.test(text))runAnth(text);else{add(meH(text));nudge()}return}
+ add(meH(text));
+ if(st.placed){add(apH(`<p>Anthropic is done. Reload the page to try it again.</p>`));return}
+ if(st.pending){const o=st.pending.opts.find(o=>o.kw.test(text));if(o){st.pending.pick(o.k);return}add(apH(`<p>Pick one of the options above, or name it: ${st.pending.opts.map(o=>`“${o.label.toLowerCase()}”`).join(' or ')}.</p>`));return}
+ const f=FUND_OPTS().find(o=>o.kw.test(text)),l=LIMIT_OPTS().find(o=>o.kw.test(text));
+ if(f||l){if(f)st.fund=f.k;if(l)st.limit=l.k;add(apH(`<p>Updated.</p>`));showPlan();return}
+ add(apH(`<p>We can change how it's paid for or how much you buy. Try “use my cash instead” or “keep my limit at 3.5%”.</p>`));
+}
+thread.innerHTML=pastBTC();sugg();
+$('#composer').addEventListener('submit',e=>{e.preventDefault();const t=ask.value;ask.value='';onAsk(t)});
+$('#composer').addEventListener('click',e=>{const c=e.target.closest('[data-fill]');if(c){ask.value=c.dataset.fill;ask.focus()}});
+thread.addEventListener('click',e=>{if(e.target.closest('[data-place]'))place();if(e.target.closest('[data-change]')){add(apH(`<p>Tell us what to change. For example, “use my cash instead” or “keep my limit at 3.5%”.</p>`));ask.focus()}});
+function tradeEnter(){setTimeout(()=>{window.scrollTo(0,document.body.scrollHeight);if(innerWidth>860)ask.focus({preventScroll:true})},0)}
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(location.hash!=='#trade')location.hash='#trade';else ask.focus()}});
+/* phone: More menu */
+const more=$('#moremenu');
+$$('[data-more]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();more.hidden=!more.hidden;b.setAttribute('aria-expanded',!more.hidden)}));
+more.addEventListener('click',()=>{more.hidden=true});
+document.addEventListener('click',e=>{if(!more.hidden&&!more.contains(e.target))more.hidden=true});
 
 limits();alloc($('#mix'),true);alloc($('#alloc'),false);research();theme();setLight();
 renderInbox();
