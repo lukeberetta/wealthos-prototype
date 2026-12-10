@@ -285,6 +285,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:6px;bac
 .tl-body{position:relative;margin-top:0}
 .tl-body{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:20px;row-gap:16px;align-items:center}
 .tl-row{display:contents}
+.tl-row>*{grid-row:var(--r)}
+.tl-row>b{grid-column:1}.tl-row>.lane{grid-column:2}.tl-row>.mst{grid-column:3}
 .tl-row>b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:18px}
 .hn{font-weight:600;color:var(--ink)}
 .tl-row .mst{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
@@ -856,14 +858,14 @@ function markets(){
  const S=sessions(),n=new Date(),now=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
  const wrap=S.some(x=>spans(x.a,x.len).length>1);if(wrap){LO=0;HI=1440}else{LO=Math.max(0,Math.floor((Math.min(...S.map(x=>((x.a%1440)+1440)%1440))-60)/60)*60);HI=Math.min(1440,Math.ceil((Math.max(...S.map(x=>((x.a%1440)+1440)%1440+x.len))+60)/60)*60);LO=Math.min(LO,Math.floor(now/60)*60);HI=Math.max(HI,Math.ceil((now+1)/60)*60)}
  const span=HI-LO,mob=innerWidth<=600;
- const rows=S.map(({m,a,len})=>{const st=mstat(m);
+ const rows=S.map(({m,a,len},i)=>{const st=mstat(m);
   let lane=segHTML('seg'+(st.trading?'':' idle'),a,len);
   if(st.open)lane+=segHTML('fill',a,len-st.left/60);else if(st.done)lane+=segHTML('fill past',a,len);
-  return`<div class="tl-row"><b><i class="dot ${st.open?'':'shut'}"></i>${m.k}</b><div class="lane">${lane}</div><span class="mst"><span class="hn">${m.n}</span> holding${m.n===1?'':'s'}</span></div>`}).join('');
+  return`<div class="tl-row" style="--r:${i+1}"><b><i class="dot ${st.open?'':'shut'}"></i>${m.k}</b><div class="lane">${lane}</div><span class="mst"><span class="hn">${m.n}</span> holding${m.n===1?'':'s'}</span></div>`}).join('');
  const step=mob||span>900?3:2;let ticks='';for(let h=Math.ceil(LO/60);h<=HI/60;h++){if(h%step)continue;const cls=h*60===LO?'first':h*60===HI?'last':'';ticks+=`<i style="left:${pc(h*60)}"></i>`;if(Math.abs(h*60-now)/span>(mob?.1:.08))ticks+=`<span class="${cls}" style="left:${pc(h*60)}">${String(h%24).padStart(2,'0')}</span>`}
  ticks+=`<span class="now" style="left:${pc(now)}">${hm(now)}</span>`;
  const ov='';
- $('#tlb').innerHTML=`${rows}<div class="axis">${ticks}</div><div class="tl-over" style="grid-row:1/${S.length+1}">${ov}<i class="needle" style="left:${pc(now)}"></i></div>`;
+ $('#tlb').innerHTML=`${rows}<div class="axis" style="grid-row:${S.length+1}">${ticks}</div><div class="tl-over" style="grid-row:1/${S.length+1}">${ov}<i class="needle" style="left:${pc(now)}"></i></div>`;
 }
 markets();const mTimer=setInterval(markets,1000);
 
