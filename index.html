@@ -144,6 +144,11 @@ summary::-webkit-details-marker{display:none}
 .appr .aa a:hover{color:var(--bg);text-decoration:underline;text-underline-offset:3px}
 .appr .due{font-size:13px;color:color-mix(in srgb,var(--bg) 65%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .appr .due b{color:var(--bg);font-weight:600}
+.appr .due{display:flex;align-items:center;gap:8px}
+.tmr{width:16px;height:16px;flex:none}
+.tmr circle{fill:none;stroke-width:2.5}
+.tmr .tr{stroke:color-mix(in srgb,var(--bg) 18%,transparent)}
+.tmr .ta{stroke:var(--org);stroke-linecap:round}
 .appr .btn{min-height:32px;padding:0 16px;font-size:14px;background:none;color:var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 35%,transparent)}
 .appr .btn:hover{background:color-mix(in srgb,var(--bg) 10%,transparent)}
 .appr.calm{display:flex;align-items:center;gap:12px;padding:14px 20px;background:none;color:var(--mute);border:1px solid var(--line);font-size:14px}
@@ -799,12 +804,14 @@ function nextMoves(){const out=[],ny=mstat(MK.find(m=>m.k==='New York'));
  if(waiting)out.push({a:-(ny.open?.3:Math.max(.3,ny.left/86400)),k:'trim',when:ny.open?'Today, New York is open':'At the next New York open',what:`Sell ${R(trim)} of Nvidia at Interactive Brokers, buy SA bonds.`,why:'Goes ahead on its own unless you stop it. Nvidia is past your 3.5% single-holding limit.'});
  if(!tfsaStop){const jy=janY();out.push({a:-day(jy,0,15),k:'tfsa',when:fmtD(new Date(jy,0,15)),what:`Fill your TFSA with the last ${R(15000)}.`,why:'Goes ahead on its own unless you stop it. From your money market balance, before the tax year ends on 28 February.'})}
  return out}
-function nyDue(){const st=mstat(MK.find(m=>m.k==='New York'));return st.open?'goes ahead now · <b>New York is open</b>':`goes ahead in <b>${hms(st.left)}</b>`}
+/* a small ring that empties as the notice window runs out: 24 hours for a trade, 6 weeks for the TFSA fill */
+const tmr=f=>`<svg class="tmr" viewBox="0 0 16 16" aria-hidden="true"><circle class="tr" cx="8" cy="8" r="6"/>${f>0?`<circle class="ta" cx="8" cy="8" r="6" pathLength="100" stroke-dasharray="${(Math.min(f,1)*100).toFixed(2)} 100" transform="rotate(-90 8 8)"/>`:''}</svg>`;
+function nyDue(){const st=mstat(MK.find(m=>m.k==='New York'));return st.open?`${tmr(0)}<span>goes ahead now · <b>New York is open</b></span>`:`${tmr(st.left/86400)}<span>goes ahead in <b>${hms(st.left)}</b></span>`}
 function welcome(){
  const jy=janY(),dj=day(jy,0,15);
  const items=[
   {id:'nvda',t:`Trim Nvidia by ${R(trim)}`,due:nyDue(),on:waiting,stop:trimStop,off:'Stopped. Nvidia stays as it is.'},
-  {id:'fill',t:`Top up your TFSA with ${R(15000)}`,due:`goes ahead ${fmtD(new Date(jy,0,15),false)} · <b>${dj} day${dj===1?'':'s'}</b>`,on:!tfsaStop,stop:tfsaStop,off:'Stopped. The allowance stays unused for now.'}
+  {id:'fill',t:`Top up your TFSA with ${R(15000)}`,due:`${tmr(dj/42)}<span>goes ahead ${fmtD(new Date(jy,0,15),false)} · <b>${dj} day${dj===1?'':'s'}</b></span>`,on:!tfsaStop,stop:tfsaStop,off:'Stopped. The allowance stays unused for now.'}
  ].filter(x=>x.on||x.stop);
  const el=$('#appr'),live=items.filter(x=>x.on).length,cnt=live===1?'One move':live+' moves';
  $$('[data-status-long]').forEach(e=>e.innerHTML=!pilot?'Off. Nothing will be bought or sold without you.':live?`Running within your rules. ${cnt} coming up.<a href="#home">See</a>`:'Running within your rules.');
