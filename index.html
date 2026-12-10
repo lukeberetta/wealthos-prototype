@@ -63,6 +63,20 @@ p{margin:0}
 #v-home .sec{margin-top:64px}
 #v-home h2{margin-bottom:16px}
 .card{background:var(--panel);border-radius:14px;padding:20px 22px}
+/* Home widgets: cards the user can remove and add back */
+.wgs{display:flex;flex-direction:column;gap:16px;margin-top:56px}
+.wg{position:relative;padding:22px 24px 24px}
+.wg[hidden]{display:none}
+.wg .ranges button.on{background:var(--bg)}
+.wg .lane{background:var(--bg)}
+.wg .sechead .wg-rm{display:none}
+.wgs.edit .wg{box-shadow:inset 0 0 0 1px var(--line)}
+.wgs.edit .wg .sechead>:not(h2){display:none}
+.wgs.edit .wg .sechead .wg-rm{display:inline-flex}
+.wg-rm{border:0;background:var(--bg);color:var(--ink);border-radius:999px;min-height:32px;padding:0 14px;font-size:14px;font-weight:500}
+.wg-add{border:1.5px dashed var(--line);border-radius:14px;padding:20px 24px}
+.wg-add .acts{margin-top:10px}
+.wg-foot{display:flex;justify-content:center;padding-top:8px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:500;font-size:15px}
@@ -290,7 +304,7 @@ main{padding:24px 16px 110px}
 .fig{height:260px}
 #nwfig{height:380px}
 }
-@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}#v-home .sec{margin-top:48px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
+@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}#v-home .sec{margin-top:48px}.wgs{margin-top:40px}.wg{padding:18px 18px 20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -331,32 +345,35 @@ main{padding:24px 16px 110px}
       </div>
 
 
-      <div class="sec">
-        <div class="sechead"><h2>Where your money is</h2>
-          <div class="ranges" role="tablist" id="moneyTabs"><button role="tab" aria-selected="true" class="on" data-mt="alloc">By type</button><button role="tab" aria-selected="false" data-mt="holdpane">Holdings</button></div>
+      <div class="wgs" id="wgs">
+        <div class="wg card" data-wg="money" data-name="Where your money is">
+          <div class="sechead"><h2>Where your money is</h2>
+            <div class="ranges" role="tablist" id="moneyTabs"><button role="tab" aria-selected="true" class="on" data-mt="alloc">By type</button><button role="tab" aria-selected="false" data-mt="holdpane">Holdings</button></div>
+          </div>
+          <div class="rows" id="alloc"></div>
+          <div class="scroll" id="holdpane" hidden><table id="hold"></table></div>
         </div>
-        <div class="rows" id="alloc"></div>
-        <div class="scroll" id="holdpane" hidden><table id="hold"></table></div>
-      </div>
 
-
-      <div class="sec">
-        <div class="sechead"><h2>Your investment style</h2><a class="small" href="#autopilot" style="color:var(--mute)">Change</a></div>
-        <p class="lede">Long-term and global.</p>
-        <div class="risk">
-          <div class="risk-scale" id="riskScale"></div>
-          <b id="riskTxt"></b>
+        <div class="wg card" data-wg="style" data-name="Your investment style">
+          <div class="sechead"><h2>Your investment style</h2><a class="small" href="#autopilot" style="color:var(--mute)">Change</a></div>
+          <p class="lede">Long-term and global.</p>
+          <div class="risk">
+            <div class="risk-scale" id="riskScale"></div>
+            <b id="riskTxt"></b>
+          </div>
+          <div class="facts" id="facts"></div>
         </div>
-        <div class="facts" id="facts"></div>
-      </div>
 
-      <div class="sec">
-        <div class="tl" id="tl">
-          <h2>Markets</h2>
-          <div class="tl-body" id="tlb"></div>
+        <div class="wg card" data-wg="markets" data-name="Markets">
+          <div class="tl" id="tl">
+            <div class="sechead"><h2>Markets</h2></div>
+            <div class="tl-body" id="tlb"></div>
+          </div>
         </div>
-      </div>
 
+        <div class="wg-add" id="wgAdd" hidden><p class="small">Add a widget</p><div class="acts" id="wgAddList"></div></div>
+        <div class="wg-foot"><button class="linkbtn" id="wgEdit">Edit Home</button></div>
+      </div>
 
     </section>
 
@@ -839,6 +856,20 @@ function styleCard(){
  $('#riskScale').innerHTML=[1,2,3,4,5,6,7].map(i=>`<i class="${i===r?'at':i<r?'lo':''}"></i>`).join('');
  $('#facts').innerHTML=[[t(/shares/)+'%','in shares'],['65%','offshore'],['15+ yrs','horizon']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
 }
+
+/* Home widgets: cards you can remove and add back, remembered on this device */
+const wgHidden=new Set(store.get('wgHidden',[]));
+function wgRender(){const edit=$('#wgs').classList.contains('edit');
+ $$('.wg').forEach(w=>{w.hidden=wgHidden.has(w.dataset.wg);if(!w.querySelector('.wg-rm'))w.querySelector('.sechead').insertAdjacentHTML('beforeend',`<button class="wg-rm" data-rm="${w.dataset.wg}">Remove</button>`)});
+ const gone=$$('.wg').filter(w=>wgHidden.has(w.dataset.wg));
+ $('#wgAdd').hidden=!edit;
+ $('#wgAddList').innerHTML=gone.length?gone.map(w=>`<button class="btn ghost" data-add="${w.dataset.wg}">+ ${w.dataset.name}</button>`).join(''):'<p class="small">More widgets are on the way: goals, dividends and your watchlist.</p>';
+ $('#wgEdit').textContent=edit?'Done':'Edit Home'}
+$('#wgs').addEventListener('click',e=>{
+ if(e.target.closest('#wgEdit')){$('#wgs').classList.toggle('edit');wgRender();return}
+ const r=e.target.closest('[data-rm]');if(r){wgHidden.add(r.dataset.rm);store.set('wgHidden',[...wgHidden]);wgRender();return}
+ const a=e.target.closest('[data-add]');if(a){wgHidden.delete(a.dataset.add);store.set('wgHidden',[...wgHidden]);wgRender()}});
+wgRender();
 
 /* routing, settings */
 const views=['home','inbox','autopilot','research','plan'];
