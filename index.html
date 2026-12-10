@@ -79,6 +79,7 @@ p{margin:0}
 .bmk .lgk{display:inline-block;width:14px;height:0;border-top:1.5px solid var(--ink)}
 .bmk .lgk.dash{border-top:1.5px dashed var(--faint);margin-left:8px}
 #nw{touch-action:pan-y;cursor:crosshair}
+#nw .yl{font-size:11px;fill:var(--faint)}
 #nw .ev{cursor:pointer;outline:none}
 #nw .evh{fill:transparent}
 #nw .evd{fill:var(--org)}
@@ -509,13 +510,19 @@ function nwSummary(){const{d,off}=NW,ch=d[d.length-1]-d[0],tw=A=>{let g=1;for(le
  $('#tot').textContent=R(d[d.length-1]);
  $('#chg').innerHTML=`<span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${R(ch)}</span> <span class="small">${WIN[winKey][1]==='since you started'?'':'over '}${WIN[winKey][1]}</span>`;
  $('#bmk').innerHTML=`<span title="Returns exclude your deposits" style="display:contents"><i class="lgk"></i>You ${pr(yr)} <i class="lgk dash"></i>S&amp;P 500 ${pr(br)}</span>`;}
+const txtW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{c.font='11px Inter, sans-serif';return c.measureText(t).width}})();
 function drawNW(){
  const W=nw.clientWidth,Ht=nw.clientHeight;if(!W)return;
  const d=S.slice(-win),off=S.length-win,n=d.length,B=[d[0]];for(let i=1;i<n;i++)B.push(B[i-1]*(1+BR[off+i])+DEP);
  const all=d.concat(B),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.15||1;
  const top=Math.max(Ht*.36,$('#nwfig .corner').offsetHeight+44),bot=Ht-46,railY=Ht-32,y0=lo-pad,y1=hi+pad*.2;
+ // value scale: two or three round values in a narrow left column
+ const st0=(y1-y0)/3,mag=Math.pow(10,Math.floor(Math.log10(st0))),step=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=st0),dp=[0,1,2,3].find(k=>Math.abs(Math.round(step/1e6*10**k)-step/1e6*10**k)<1e-9)??3;
+ const Rm=v=>v>=1e6?'R'+(+(v/1e6).toFixed(dp))+'m':'R'+Math.round(v/1e3)+'k';
+ const TK=[];for(let v=Math.ceil(y0/step)*step;v<y1;v+=step){const y=bot-(v-y0)/(y1-y0)*(bot-top);if(y>=top+4&&y<=bot-12)TK.push([v,y])}
+ const G=Math.ceil(txtW('R0.00m'))+8; // fixed, so the line doesn't shift between ranges
  // past on the left, a short "next" strip after today on its own six-week scale
- const G=0,PT=W-6,FW=Math.max(52,Math.round(PT*.09)),PP=PT-FW,span=7*(n-1),HZ=42;
+ const PT=W-6-G,FW=Math.max(52,Math.round(PT*.09)),PP=PT-FW,span=7*(n-1),HZ=42;
  const X=i=>i/(n-1)*PP,Y=v=>bot-(v-y0)/(y1-y0)*(bot-top);
  const XA=a=>a>=0?PP*(1-a/span):PP+10+Math.min(-a,HZ)/HZ*(FW-18);
  const path=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
@@ -527,10 +534,7 @@ function drawNW(){
  ev.forEach((e,k)=>{e.k=k;e.x=e.items.reduce((s,t)=>s+XA(t.a),0)/e.items.length});
  NW={d,B,X,Y,PP,G,span,top,bot,railY,off,ev};
  nwSummary();
- // round values at the right edge, above their hairlines, in the empty space after today
- const st0=(y1-y0)/3,mag=Math.pow(10,Math.floor(Math.log10(st0))),step=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=st0),dp=[0,1,2,3].find(k=>Math.abs(Math.round(step/1e6*10**k)-step/1e6*10**k)<1e-9)??3;
- const Rm=v=>v>=1e6?'R'+(v/1e6).toFixed(dp)+'m':'R'+Math.round(v/1e3)+'k';
- let grid='';for(let v=Math.ceil(y0/step)*step;v<y1;v+=step){const y=Y(v);if(y<top+10||y>bot-12)continue;grid+=`<line x1="0" x2="${PT}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text x="${PT}" y="${(y-6).toFixed(1)}" text-anchor="end" style="fill:var(--faint)">${Rm(v)}</text>`}
+ const grid=TK.map(([v,y])=>`<line x1="0" x2="${PT}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text class="yl" x="${-G}" y="${(y+4).toFixed(1)}">${Rm(v)}</text>`).join('');
  const lab=[0,.25,.5,.75].map(f=>Math.round(f*(n-1))).map((i,k)=>`<text x="${X(i)}" y="${Ht-6}" text-anchor="${k===0?'start':'middle'}">${wkDate(i).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:win>52?'2-digit':undefined})}</text>`).join('')+`<text x="${PP}" y="${Ht-6}" text-anchor="middle">Today</text>`;
  const dots=ev.map(e=>{const it=e.items,one=it.length===1,lbl=one?`${it[0].when||fmtD(ago(it[0].a))}: ${it[0].what}`:`${it.length} Autopilot moves, ${fmtD(ago(it[0].a))} to ${fmtD(ago(it[it.length-1].a))}`;
   return`<g class="ev${e.fut?' fut':''}${one?'':' many'}" data-ev="${e.k}" tabindex="0" role="button" aria-label="${lbl}"><circle class="evh" cx="${e.x.toFixed(1)}" cy="${railY}" r="10"/><circle class="evd" cx="${e.x.toFixed(1)}" cy="${railY}" r="3"/></g>`}).join('');
