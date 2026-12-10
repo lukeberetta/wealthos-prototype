@@ -135,15 +135,13 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
 summary::-webkit-details-marker{display:none}
 #alloc[hidden],#holdpane[hidden]{display:none}
 .lede{font-size:20px;line-height:1.4;letter-spacing:-.01em}
-.risk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin-top:24px}
-.risk b{font-weight:600;font-size:15px}
+.risk{margin-top:24px}
+.risk-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--faint)}
+.lede b{font-weight:600}
 .risk-scale{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .risk-scale i{height:10px;border-radius:3px;background:var(--panel2)}
 .risk-scale i.lo{background:color-mix(in srgb,var(--ink) 35%,transparent)}
 .risk-scale i.at{background:var(--ink)}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
-.facts b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
-.facts span{font-size:13px;color:var(--mute)}
 .appr{margin-top:64px;padding:8px 24px;border-radius:14px;background:var(--ink);color:var(--bg)}
 .appr .ah{display:flex;align-items:center;gap:10px;font-size:14px;color:color-mix(in srgb,var(--bg) 65%,transparent);padding:16px 0 8px}
 .appr .ah b{color:var(--bg);font-weight:600}
@@ -356,12 +354,11 @@ main{padding:32px 20px 120px}
 
         <div class="wg card" data-wg="style" data-name="Your investment style">
           <div class="sechead"><h2>Your investment style</h2><a class="small" href="#autopilot" style="color:var(--mute)">Change</a></div>
-          <p class="lede">Long-term and global.</p>
+          <p class="lede" id="styleTxt"></p>
           <div class="risk">
-            <div class="risk-scale" id="riskScale"></div>
-            <b id="riskTxt"></b>
+            <div class="risk-scale" id="riskScale" role="img"></div>
+            <div class="risk-ends"><span>Cautious</span><span>Aggressive</span></div>
           </div>
-          <div class="facts" id="facts"></div>
         </div>
 
         <div class="wg card" data-wg="markets" data-name="Markets">
@@ -852,9 +849,10 @@ function styleCard(){
  const eq=t(/shares/)+t(/Crypto/);
  const r=eq<20?1:eq<35?2:eq<50?3:eq<65?4:eq<80?5:eq<90?6:7;
  const names=['','Cautious','Cautious','Moderate','Balanced','Growth','Adventurous','Aggressive'];
- $('#riskTxt').textContent=`Risk ${r} of 7 · ${names[r]}`;
+ // one sentence carries it all; the scale shows where that sits
+ $('#styleTxt').innerHTML=`<b>${names[r]}.</b> ${t(/shares/)}% in shares, 65% offshore, for 15 years or more.`;
+ $('#riskScale').setAttribute('aria-label',`Risk ${r} of 7`);
  $('#riskScale').innerHTML=[1,2,3,4,5,6,7].map(i=>`<i class="${i===r?'at':i<r?'lo':''}"></i>`).join('');
- $('#facts').innerHTML=[[t(/shares/)+'%','in shares'],['65%','offshore'],['15+ yrs','horizon']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
 }
 
 /* Home widgets: cards you can remove and add back, remembered on this device */
