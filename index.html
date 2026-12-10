@@ -405,7 +405,7 @@ main{padding:32px 20px 120px}
 .inbox.open .ilist{display:none}
 .inbox:not(.open) .imsg{display:none}
 .back{display:inline-flex;align-items:center;margin-bottom:14px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
 .tabs a,.tabs .tabmore{text-align:center;padding:12px 4px;font-size:14px;font-weight:500;color:var(--mute);text-decoration:none;border-radius:10px}
 .tabs .tabmore.on{color:var(--ink);background:var(--panel)}
 #moremenu{position:fixed;left:auto;right:12px;top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:220px}
@@ -622,7 +622,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
   </main>
 
   <nav class="tabs" aria-label="Main">
-    <a href="#home" data-r="home">Home</a><a href="#trade" data-r="trade">Trade</a><a href="#inbox" data-r="inbox">Inbox <span class="badge" data-count></span></a><a href="#autopilot" data-r="autopilot">Autopilot</a><button class="tabmore" data-more aria-haspopup="menu" aria-expanded="false">More</button>
+    <a href="#home" data-r="home">Home</a><a href="#trade" data-r="trade">Trade</a><a href="#inbox" data-r="inbox">Inbox <span class="badge" data-count></span></a><button class="tabmore" data-more aria-haspopup="menu" aria-expanded="false">More</button>
   </nav>
 </div>
 
@@ -637,6 +637,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
   <button class="mi" role="menuitem" data-soon>Sign out</button>
 </div>
 <div class="menu" id="moremenu" role="menu" hidden>
+  <a class="mi" role="menuitem" href="#autopilot">Autopilot <span class="pst"><span data-status-word></span><span class="light" data-light></span></span></a>
   <a class="mi" role="menuitem" href="#research">Research</a>
   <a class="mi" role="menuitem" href="#plan">Plan</a>
   <hr>
@@ -1066,7 +1067,7 @@ wgRender();
 
 /* routing, settings */
 const views=['home','trade','inbox','autopilot','research','plan'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===v));window.scrollTo(0,0);if(v==='home'){drawNW();styleCard();moodCard()}if(v==='inbox'){$('#inbox').classList.remove('open');renderInbox()}if(v==='plan')plan();$$('[data-more]').forEach(b=>b.classList.toggle('on',v==='research'||v==='plan'));if(v==='trade')tradeEnter()}
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===v));window.scrollTo(0,0);if(v==='home'){drawNW();styleCard();moodCard()}if(v==='inbox'){$('#inbox').classList.remove('open');renderInbox()}if(v==='plan')plan();$$('[data-more]').forEach(b=>b.classList.toggle('on',v==='autopilot'||v==='research'||v==='plan'));if(v==='trade')tradeEnter()}
 window.addEventListener('hashchange',route);
 let dark=store.get('dark',false);
 function theme(){document.documentElement.classList.toggle('dark',dark);$('#darkSw').setAttribute('aria-checked',dark)}
