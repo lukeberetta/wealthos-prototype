@@ -428,6 +428,24 @@ input[type=range]::-webkit-slider-runnable-track{background-image:var(--grain)}
 input[type=range]::-moz-range-track{background-image:var(--grain)}
 .send,.opt.pick,.tabs a.tradebtn,.btn,.idea.on,.risk-scale i.at,.risk-scale i.lo,.bar i,.toast,.badge,.fill,.fill.past,.sw[aria-checked=true],.appr .btn:hover{background-image:var(--grain-inv)}
 .btn.ghost{background-image:var(--grain)}
+
+/* phone chrome: quiet, translucent, no filled pills (kept last so it wins) */
+@media(max-width:860px){
+.top{padding:10px 16px;border-bottom:0;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.top .logo{width:26px;height:26px}
+.top .status{gap:14px}
+.top .pill{background:none;background-image:none;padding:0;min-height:36px;font-size:13px;font-weight:500;color:var(--mute);gap:8px}
+.top .pill .light{width:8px;height:8px;box-shadow:0 0 0 3px color-mix(in srgb,var(--org) 18%,transparent)}
+.top .pill .light.off{box-shadow:none}
+.tabs{padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.tabs a,.tabs .tabmore,.tabs a.on,.tabs .tabmore.on{padding:12px 2px;font-size:13px;background:none;background-image:none}
+.tabs a.on,.tabs .tabmore.on{color:var(--ink);font-weight:600}
+.tabs .badge{min-width:0;height:auto;padding:0;margin-left:2px;background:none;background-image:none;color:var(--faint);font-size:13px;font-weight:500;display:inline}
+.tabs a.tradebtn,.tabs a.tradebtn.on{width:40px;height:40px;margin:0;padding:0;box-shadow:none;background:var(--ink);background-image:var(--grain-inv)}
+.tradebtn svg{width:20px;height:20px}
+.composer{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+#moremenu{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
