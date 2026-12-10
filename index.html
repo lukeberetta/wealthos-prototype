@@ -191,10 +191,19 @@ summary::-webkit-details-marker{display:none}
 .appr .btn:hover{background:color-mix(in srgb,var(--bg) 10%,transparent)}
 .appr.calm{display:flex;align-items:center;gap:12px;padding:16px 24px;background:none;color:var(--mute);border:1px solid var(--line);font-size:14px}
 @media(max-width:600px){.appr .ai{grid-template-columns:minmax(0,1fr) auto}.appr .at{grid-column:1/-1}}
+.accw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--ink);text-decoration:none}
+.accw:hover{background-color:var(--panel2)}
+.stack{display:flex;flex:none;padding-left:7px}
+.lg{position:relative;width:26px;height:26px;margin-left:-7px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--card);flex:none}
+.lg::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.lg img{display:block;width:100%;height:100%;object-fit:cover}
+.lg.pad img{padding:4px;object-fit:contain}
+.accw .at{font-size:14px;font-weight:600;line-height:1.3}
+.accw .as{font-size:12px;color:var(--mute);line-height:1.3}
 .perf{display:block;padding:14px 14px 12px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}
 .perf:hover{background-color:var(--panel2)}
 /* grain: a fine paper texture on every card surface */
-.card,.perf,.ask{background-color:var(--card);background-image:var(--grain)}
+.card,.perf,.ask,.accw{background-color:var(--card);background-image:var(--grain)}
 .appr:not(.calm){background-image:var(--grain-inv)}
 .perf .pbig{display:flex;align-items:baseline;gap:4px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .perf .pbig small{font-size:13px;font-weight:500;letter-spacing:0}
@@ -355,6 +364,7 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
       <a href="#plan" data-r="plan">Plan</a>
     </nav>
     <div class="sidefoot">
+      <a class="accw" href="#home" id="accw" aria-label="Your connected accounts"></a>
       <a class="perf" href="#home" id="perf" title="Time-weighted returns, excluding deposits"></a>
       <button class="me" data-menu aria-haspopup="menu" aria-expanded="false"><span class="av">RP</span><span class="mename">Rug Pullman</span></button>
     </div>
@@ -554,7 +564,7 @@ const H=[
  {t:'BTC',n:'Bitcoin',c:'Crypto',w:'Luno',v:88140.20},
  {t:'ETH',n:'Ether',c:'Crypto',w:'Binance',v:24066.45}];
 /* the accounts you've connected: we read them and trade through them, they keep the money */
-const ACC=[{n:'Interactive Brokers',d:'Global shares and bonds, in dollars'},{n:'Sygnia',d:'SA shares and bonds, with your tax-free account'},{n:'Capitec',d:'Cash, where your salary lands'},{n:'Luno',d:'Bitcoin'},{n:'Binance',d:'Ether'}];
+const ACC=[{n:'Interactive Brokers',l:'ibkr',d:'Global shares and bonds, in dollars'},{n:'Sygnia',l:'sygnia',d:'SA shares and bonds, with your tax-free account'},{n:'Capitec',l:'capitec',pad:1,d:'Cash, where your salary lands'},{n:'Luno',l:'luno',d:'Bitcoin'},{n:'Binance',l:'binance',pad:1,d:'Ether'}];
 const T=H.reduce((a,h)=>a+h.v,0);
 const CL=[{c:'Global shares',t:53},{c:'SA shares',t:17},{c:'SA bonds',t:12},{c:'Global bonds',t:8},{c:'Cash',t:5},{c:'Crypto',t:5}];
 CL.forEach(k=>{k.v=H.filter(h=>h.c===k.c).reduce((a,h)=>a+h.v,0);k.p=k.v/T});
@@ -724,6 +734,8 @@ function gauge(p,t,band){const sc=v=>Math.min(v/.6*100,100);return `<div class="
 function alloc(el,withGauge){const band=+$('#band').value/100;el.innerHTML=CL.map(k=>{const diff=k.p-k.t/100;const st=Math.abs(diff)<=band?`${P(k.p)} · target ${k.t}%`:`${P(k.p)} · ${diff<0?'under':'over'} by ${P(Math.abs(diff))}`;return `<div class="row"><div><b style="font-weight:500">${k.c}</b><p class="small num">${st}</p></div>${withGauge?gauge(k.p,k.t/100,band):'<div class="bar abar"><i style="width:'+(k.p/.6*100)+'%"></i><b class="tg" style="left:'+(k.t/100/.6*100)+'%" title="Target '+k.t+'%"></b></div>'}<div class="v num">${R(k.v)}</div></div>`}).join('')}
 $('#moneyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;$$('#moneyTabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$('#'+x.dataset.mt).hidden=!on})});
 $('#accs').innerHTML=ACC.map((k,i)=>`<div class="row"><div><b style="font-weight:500">${k.n}</b><p class="small">${k.d}</p></div><div class="bar"><i style="width:${(k.p*100).toFixed(1)}%"></i></div><div class="v num">${R(k.v)}<p class="small">${P(k.p)}</p></div></div>`).join('');
+$('#accw').innerHTML=`<span class="stack">${ACC.map((k,i)=>`<span class="lg${k.pad?' pad':''}" style="z-index:${ACC.length-i}" title="${k.n}"><img src="logos/${k.l}.png" alt="${k.n}" width="26" height="26"></span>`).join('')}</span><span><span class="at" style="display:block">${ACC.length} accounts</span><span class="as">All synced</span></span>`;
+$('#accw').onclick=e=>{e.preventDefault();location.hash='#home';setTimeout(()=>$('[data-wg=accounts]').scrollIntoView({behavior:'smooth',block:'start'}),50)};
 $('#accAdd').onclick=()=>toast('Connecting another account is not in the prototype yet');
 $('#hold').innerHTML=`<thead><tr><th>Holding</th><th>Where</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>${[...H].sort((a,b)=>b.v-a.v).map(h=>`<tr><td><b style="font-weight:500">${h.n}</b> <span class="small">${h.t}</span></td><td class="small">${h.w}</td><td class="r num">${R(h.v)}</td><td class="r num">${P(h.v/T)}</td></tr>`).join('')}</tbody>`;
 
@@ -951,7 +963,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').cl
 const menu=$('#menu');let tt;
 function showMenu(open,btn){menu.hidden=!open;$$('[data-menu]').forEach(b=>b.setAttribute('aria-expanded',open&&b===btn));if(open)menu.querySelector('.mi').focus()}
 $$('[data-menu]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();showMenu(menu.hidden,b)}));
-menu.addEventListener('click',e=>{const it=e.target.closest('.mi');if(!it)return;showMenu(false);if(it.hasAttribute('data-accounts')){location.hash='#home';requestAnimationFrame(()=>$('[data-wg=accounts]').scrollIntoView({behavior:'smooth',block:'start'}))}if(it.hasAttribute('data-soon')){const t=$('#toast');t.textContent=it.firstChild.textContent.trim()+' is not in the prototype yet';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}});
+menu.addEventListener('click',e=>{const it=e.target.closest('.mi');if(!it)return;showMenu(false);if(it.hasAttribute('data-accounts')){location.hash='#home';setTimeout(()=>$('[data-wg=accounts]').scrollIntoView({behavior:'smooth',block:'start'}),50)}if(it.hasAttribute('data-soon')){const t=$('#toast');t.textContent=it.firstChild.textContent.trim()+' is not in the prototype yet';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}});
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))showMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#sheet').classList.remove('on');showMenu(false)}});
 
