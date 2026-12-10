@@ -137,13 +137,17 @@ summary::-webkit-details-marker{display:none}
 .appr .ah .light{box-shadow:0 0 0 4px color-mix(in srgb,var(--org) 30%,transparent)}
 .appr .ai{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 24px;align-items:center;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--bg) 14%,transparent)}
 .appr .ah+.ai{border-top:0}
-.appr .ai a{color:var(--bg);font-weight:500;text-decoration:none;font-variant-numeric:tabular-nums}
-.appr .ai a:hover{text-decoration:underline;text-underline-offset:3px}
+.appr .at{color:var(--bg);font-weight:500;font-variant-numeric:tabular-nums}
+.appr .ai.off .at{text-decoration:line-through;text-decoration-thickness:1px;color:color-mix(in srgb,var(--bg) 50%,transparent)}
+.appr .aa{display:flex;align-items:center;gap:18px}
+.appr .aa a{color:color-mix(in srgb,var(--bg) 80%,transparent);font-size:14px;font-weight:500;text-decoration:none}
+.appr .aa a:hover{color:var(--bg);text-decoration:underline;text-underline-offset:3px}
 .appr .due{font-size:13px;color:color-mix(in srgb,var(--bg) 65%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .appr .due b{color:var(--bg);font-weight:600}
-.appr .btn{min-height:32px;padding:0 16px;font-size:14px;background:var(--bg);color:var(--ink)}
+.appr .btn{min-height:32px;padding:0 16px;font-size:14px;background:none;color:var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 35%,transparent)}
+.appr .btn:hover{background:color-mix(in srgb,var(--bg) 10%,transparent)}
 .appr.calm{display:flex;align-items:center;gap:12px;padding:14px 20px;background:none;color:var(--mute);border:1px solid var(--line);font-size:14px}
-@media(max-width:600px){.appr .ai{grid-template-columns:minmax(0,1fr) auto}.appr .ai a{grid-column:1/-1}}
+@media(max-width:600px){.appr .ai{grid-template-columns:minmax(0,1fr) auto}.appr .at{grid-column:1/-1}}
 .perf{display:block;padding:14px 14px 12px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}
 .perf:hover{background:var(--panel2)}
 .perf .pbig{display:flex;align-items:baseline;gap:4px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
@@ -388,7 +392,7 @@ main{padding:24px 16px 110px}
           <h2>Your limits</h2>
           <div class="field"><label for="lim1">Largest single holding</label><output id="o1" class="num"></output><input type="range" id="lim1" min="2" max="10" step="0.5" value="3.5"></div>
           <div class="field"><label for="lim2">Most in crypto</label><output id="o2" class="num"></output><input type="range" id="lim2" min="0" max="15" step="1" value="5"></div>
-          <div class="field"><label for="lim3">Ask me before any trade over</label><output id="o3" class="num"></output><input type="range" id="lim3" min="10000" max="200000" step="5000" value="50000"></div>
+          <div class="field"><label for="lim3">Give me time to stop any trade over</label><output id="o3" class="num"></output><input type="range" id="lim3" min="10000" max="200000" step="5000" value="50000"></div>
         </div>
       </div>
 
@@ -583,7 +587,7 @@ function nwHover(e){if(!NW)return;const r=nw.getBoundingClientRect(),x=e.clientX
  const ev=nwEvAt(x,y);if(ev){nwEvent(ev);if(e.type==='pointerdown'&&e.pointerType!=='mouse')pin=ev;return}
  if(!pin)nwScrub(x)}
 function nwLeave(){if(!NW||pin)return;$('#nwHov').style.display='none';$('#nwEnd').style.display='';$$('#nw .ev.on').forEach(g=>g.classList.remove('on'));nwSummary()}
-function nwOpen(ev){if(ev&&ev.items.some(t=>t.k==='trim'&&waiting)){cur='nvda';location.hash='#inbox'}}
+function nwOpen(ev){const t=ev&&ev.items.find(t=>t.k==='trim'||t.k==='tfsa');if(t&&ev.fut){cur=t.k==='trim'?'nvda':'fill';location.hash='#inbox'}}
 nw.addEventListener('pointermove',nwHover);nw.addEventListener('pointerdown',nwHover);nw.addEventListener('pointerleave',nwLeave);nw.addEventListener('pointercancel',nwLeave);
 nw.addEventListener('focusin',e=>{const g=e.target.closest('.ev');if(g&&NW)nwEvent(NW.ev[+g.dataset.ev])});
 nw.addEventListener('focusout',()=>{pin=null;nwLeave()});
@@ -595,11 +599,11 @@ $('#ranges').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#tot').textContent=R(T);
 
 /* autopilot state + inbox */
-let pilot=store.get('pilot',true), waiting=true, doneMsg=''; // approvals reset on every load
+let pilot=store.get('pilot',true), waiting=true, doneMsg=''; // scheduled moves reset on every load
 const trim=Math.round((nv.v-.035*T)/100)*100;
 const readS=store.get('read',{});
 const MSG=[
- {id:'nvda',k:'Needs your approval',d:'Today',t:'Trim Nvidia?',pv:`Nvidia is ${P(nvP)} of your portfolio, past your 3.5% limit.`,b:[`Nvidia has grown to ${P(nvP)} of your portfolio, past the 3.5% limit you set for any single holding.`,`It sits at Interactive Brokers, which we can only see, so we'd sell ${R(trim)} there and put the proceeds into SA bonds, where you're furthest under target. If you're comfortable holding more Nvidia, you can raise the limit instead.`]},
+ {id:'nvda',k:'Coming up',d:'Today',t:'Trimming Nvidia at the New York open',pv:`Nvidia is ${P(nvP)} of your portfolio, past your 3.5% limit.`,b:[`Nvidia has grown to ${P(nvP)} of your portfolio, past the 3.5% limit you set for any single holding.`,`It sits at Interactive Brokers, so we'll sell ${R(trim)} there at the New York open and put the proceeds into SA bonds, where you're furthest under target. Nothing is needed from you. If you'd rather hold more Nvidia, raise your limit instead, or stop this one.`]},
  {id:'week',k:'Weekly note',d:'Fri',t:'Your week, 30 Nov to 4 Dec',pv:'Your deposit went into bonds; everything else sat inside its range.',b:[`Your R25,000.00 deposit arrived on Monday. We put ${R(14000)} into SA bonds and ${R(11000)} into global bonds, the two areas furthest under target.`,`${R(1840.27)} of dividends from VT and Satrix Dividend Plus went the same way.`,`Everything else sits inside its range, so we left it alone. Markets were quiet; the rand firmed slightly.`]},
  {id:'tfsa',k:'Worth doing',d:'Thu',t:'Bring your tax-free savings across',pv:`${R(184220)} sits in your EasyEquities TFSA.`,b:[`${R(184220)} sits in your EasyEquities TFSA. A transfer doesn't use this year's allowance, and once it's here we can manage it with everything else.`,'It usually takes two to four weeks. You keep your holdings throughout; nothing is sold.'],a:'Start transfer'},
  {id:'fill',k:'Worth doing',d:'Thu',t:'Use your TFSA allowance',pv:`${R(15000)} of this year's allowance is unused.`,b:[`${R(15000)} of this year's ${R(46000)} is unused. The tax year ends in ${toTaxEnd} days.`,"We'll fill it on 15 January from your money market balance unless you say otherwise."],a:'Fill it now'},
@@ -609,13 +613,13 @@ let cur=waiting?'nvda':'week';
 const isRead=m=>m.id==='nvda'?!waiting:!!(m.read||readS[m.id]);
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
 function renderInbox(){
- $('#ilist').innerHTML=MSG.map(m=>{const ask=m.id==='nvda'&&waiting;return`<li><button class="${cur===m.id?'on':''}" data-m="${m.id}"><span class="u ${isRead(m)?'read':''}"></span><span class="${isRead(m)?'':'t'}">${m.t}${ask?'<span class="tag">Approval</span>':''}</span><span class="small">${m.d}</span><span class="small pv">${m.k} · ${m.pv}</span></button></li>`}).join('');
+ $('#ilist').innerHTML=MSG.map(m=>{const ask=m.id==='nvda'&&waiting;return`<li><button class="${cur===m.id?'on':''}" data-m="${m.id}"><span class="u ${isRead(m)?'read':''}"></span><span class="${isRead(m)?'':'t'}">${m.t}${ask?'<span class="tag">Soon</span>':''}</span><span class="small">${m.d}</span><span class="small pv">${m.k} · ${m.pv}</span></button></li>`}).join('');
  const c=MSG.filter(m=>!isRead(m)).length;
  $$('[data-count]').forEach(e=>e.textContent=c||'');
- $('#inboxSub').textContent=c?`${c} unread${waiting?', one needs your approval':''}.`:"You're all caught up.";
+ $('#inboxSub').textContent=c?`${c} unread${waiting?', one move coming up':''}.`:"You're all caught up.";
  const m=MSG.find(x=>x.id===cur);
  let acts='';
- if(m.id==='nvda')acts=waiting?'<div class="acts"><button class="btn" data-approve>Approve the trim</button><button class="btn ghost" data-raise>Raise my limit to 4.5%</button></div>':`<p class="done">${doneMsg}</p>`;
+ if(m.id==='nvda')acts=waiting?'<div class="acts"><button class="btn ghost" data-stopt>Stop the trim</button><button class="btn ghost" data-raise>Raise my limit to 4.5% instead</button></div>':`<p class="done">${doneMsg}</p>`;
  else if(m.a)acts=`<div class="acts"><button class="btn ghost" data-act>${m.a}</button></div>`;
  $('#imsg').innerHTML=`<button class="btn ghost back" data-back>Back</button><p class="small">${m.k} · ${m.d}</p><h2>${m.t}</h2>${m.b.map(x=>`<p>${x}</p>`).join('')}${acts}`;
 }
@@ -628,13 +632,13 @@ function setLight(){
  $$('[data-needs]').forEach(e=>e.hidden=!waiting);
  welcome();
 }
-function resolve(msg,ok){waiting=false;trimOK=!!ok;doneMsg=msg;store.set('waiting',false);store.set('doneMsg',msg);setLight();renderInbox();drawNW()}
+function resolve(msg){waiting=false;doneMsg=msg;store.set('waiting',false);store.set('doneMsg',msg);setLight();renderInbox();drawNW()}
 $('#v-inbox').addEventListener('click',e=>{
  const b=e.target.closest('[data-m]');
  if(b){cur=b.dataset.m;readS[cur]=true;store.set('read',readS);$('#inbox').classList.add('open');renderInbox();return}
  if(e.target.closest('[data-back]')){$('#inbox').classList.remove('open');return}
- if(e.target.closest('[data-approve]'))resolve(`Approved. We'll place the ${R(trim)} sale at Interactive Brokers tomorrow at the open and let you know when it settles. (Sample: nothing is traded.)`,true);
- if(e.target.closest('[data-raise]')){$('#lim1').value=4.5;limits();resolve('Your single-holding limit is now 4.5%. Nvidia is within it, so nothing changes.')}
+ if(e.target.closest('[data-stopt]')){trimStop=true;resolve(STOPPED)}
+ if(e.target.closest('[data-raise]')){trimStop=false;$('#lim1').value=4.5;limits();resolve('Your single-holding limit is now 4.5%. Nvidia is within it, so nothing changes.')}
  if(e.target.closest('[data-act]'))toast('Not in the prototype yet');
 });
 $$('[data-goto]').forEach(a=>a.addEventListener('click',()=>{cur=a.dataset.goto;if(location.hash==='#inbox')renderInbox()}));
@@ -710,7 +714,7 @@ function research(){
  <p class="small" style="margin-top:16px">Sample analysis for the prototype, not advice.</p></div></div>`;
 }
 $('#v-research').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){sel=+b.dataset.i;research();return}
- if(e.target.closest('[data-buy]')){const m=$('#buyMsg');m.hidden=false;m.textContent=+$('#lim3').value<IDEAS[sel].add?'Above your approval limit, so it\'s drafted and waiting for your confirmation. (Sample)':'Order placed for tomorrow\'s open. (Sample: nothing is traded.)'}
+ if(e.target.closest('[data-buy]')){const m=$('#buyMsg');m.hidden=false;m.textContent='Order placed for tomorrow\'s open. (Sample: nothing is traded.)'}
  if(e.target.closest('[data-watch]')){const m=$('#buyMsg');m.hidden=false;m.textContent='Added to your watchlist. We\'ll tell you if anything material changes.'}});
 
 /* plan */
@@ -786,32 +790,36 @@ function perfWidget(){
 }
 perfWidget();
 
-/* approvals on Home: a short list, or a calm line when there's nothing */
-let tfsaOK=false,trimOK=false;
+/* coming up on Home: Autopilot's scheduled moves. They go ahead on their own; stop or adjust if you want */
+let tfsaStop=false,trimStop=false;
+const STOPPED=`Stopped. We won't trim Nvidia, so it stays at ${P(nvP)} of your portfolio. (Sample: nothing is traded.)`;
+const janY=()=>today.getFullYear()+(today.getMonth()===0&&today.getDate()<15?0:1);
 /* what Autopilot will do next, for the strip after today on the Home chart */
 function nextMoves(){const out=[],ny=mstat(MK.find(m=>m.k==='New York'));
- if(waiting||trimOK)out.push({a:-(ny.open?.3:Math.max(.3,ny.left/86400)),k:'trim',when:ny.open?'Today, New York is open':'At the next New York open',what:`Sell ${R(trim)} of Nvidia at Interactive Brokers, buy SA bonds.`,why:waiting?'Waiting for your OK. Nvidia is past your 3.5% single-holding limit.':'You approved it. We\'ll tell you when it settles.'});
- const jy=today.getFullYear()+(today.getMonth()===0&&today.getDate()<15?0:1);
- out.push(tfsaOK?{a:-1,k:'tfsa',when:'Tomorrow',what:`Move ${R(15000)} into your TFSA.`,why:'You approved it early. That fills this year\'s tax-free allowance.'}
-  :{a:-day(jy,0,15),k:'tfsa',when:fmtD(new Date(jy,0,15)),what:`Fill your TFSA with the last ${R(15000)}.`,why:'From your money market balance, before the tax year ends on 28 February.'});
+ if(waiting)out.push({a:-(ny.open?.3:Math.max(.3,ny.left/86400)),k:'trim',when:ny.open?'Today, New York is open':'At the next New York open',what:`Sell ${R(trim)} of Nvidia at Interactive Brokers, buy SA bonds.`,why:'Goes ahead on its own unless you stop it. Nvidia is past your 3.5% single-holding limit.'});
+ if(!tfsaStop){const jy=janY();out.push({a:-day(jy,0,15),k:'tfsa',when:fmtD(new Date(jy,0,15)),what:`Fill your TFSA with the last ${R(15000)}.`,why:'Goes ahead on its own unless you stop it. From your money market balance, before the tax year ends on 28 February.'})}
  return out}
-function nyDue(){const st=mstat(MK.find(m=>m.k==='New York'));return st.open?'<b>New York is open</b>':`before New York opens · <b>${hms(st.left)}</b>`}
+function nyDue(){const st=mstat(MK.find(m=>m.k==='New York'));return st.open?'goes ahead now · <b>New York is open</b>':`goes ahead in <b>${hms(st.left)}</b>`}
 function welcome(){
- const items=[];
- if(waiting)items.push({id:'nvda',t:`Trim Nvidia by ${R(trim)}`,due:nyDue()});
- if(!tfsaOK)items.push({id:'fill',t:`Top up your TFSA with ${R(15000)}`,due:`by 28 Feb · <b>${toTaxEnd} days</b>`});
- const el=$('#appr'),nW=items.length;
- $$('[data-status-long]').forEach(e=>e.innerHTML=!pilot?'Off. Nothing will be bought or sold without you.':nW?`Running within your rules. ${nW===1?'One move is':nW+' moves are'} waiting for your OK.<a href="#home">Review</a>`:'Running within your rules.');
- if(!items.length){el.className='appr calm';el.innerHTML=`<span class="light${pilot?'':' off'}"></span>Nothing needs your approval. ${pilot?'Autopilot is running within your rules.':'Autopilot is off.'}`;return}
+ const jy=janY(),dj=day(jy,0,15);
+ const items=[
+  {id:'nvda',t:`Trim Nvidia by ${R(trim)}`,due:nyDue(),on:waiting,stop:trimStop,off:'Stopped. Nvidia stays as it is.'},
+  {id:'fill',t:`Top up your TFSA with ${R(15000)}`,due:`goes ahead ${fmtD(new Date(jy,0,15),false)} · <b>${dj} day${dj===1?'':'s'}</b>`,on:!tfsaStop,stop:tfsaStop,off:'Stopped. The allowance stays unused for now.'}
+ ].filter(x=>x.on||x.stop);
+ const el=$('#appr'),live=items.filter(x=>x.on).length,cnt=live===1?'One move':live+' moves';
+ $$('[data-status-long]').forEach(e=>e.innerHTML=!pilot?'Off. Nothing will be bought or sold without you.':live?`Running within your rules. ${cnt} coming up.<a href="#home">See</a>`:'Running within your rules.');
+ if(!items.length){el.className='appr calm';el.innerHTML=`<span class="light${pilot?'':' off'}"></span>Nothing coming up. ${pilot?'Autopilot is running within your rules.':'Autopilot is off.'}`;return}
  el.className='appr';
- el.innerHTML=`<p class="ah"><span class="light"></span><span><b>Autopilot wants to make ${items.length===1?'a move':items.length+' moves'}.</b> It needs your OK first.</span></p>`+items.map(x=>`<div class="ai"><a href="#inbox" data-goto="${x.id}">${x.t}</a><span class="due" data-due="${x.id}">${x.due}</span><button class="btn" data-ok="${x.id}">Approve</button></div>`).join('');
+ el.innerHTML=`<p class="ah"><span class="light"></span><span>${live?`<b>${cnt} coming up.</b> ${live===1?'It goes ahead on its own':'They go ahead on their own'} unless you step in.`:'<b>Nothing coming up.</b> You stopped what was planned.'}</span></p>`+items.map(x=>x.on
+  ?`<div class="ai"><span class="at">${x.t}</span><span class="due" data-due="${x.id}">${x.due}</span><span class="aa"><a href="#inbox" data-goto="${x.id}">Adjust</a><button class="btn" data-stop="${x.id}">Stop</button></span></div>`
+  :`<div class="ai off"><span class="at">${x.t}</span><span class="due">${x.off}</span><span class="aa"><button class="btn" data-undo="${x.id}">Undo</button></span></div>`).join('');
 }
 setInterval(()=>{const d=$('[data-due="nvda"]');if(d)d.innerHTML=nyDue()},1000);
 $('#appr').addEventListener('click',e=>{
  const a=e.target.closest('[data-goto]');if(a){cur=a.dataset.goto;if(location.hash==='#inbox')renderInbox();return}
- const b=e.target.closest('[data-ok]');if(!b)return;
- if(b.dataset.ok==='nvda')resolve(`Approved. We'll place the ${R(trim)} sale at Interactive Brokers tomorrow at the open and let you know when it settles. (Sample: nothing is traded.)`,true);
- else{tfsaOK=true;store.set('tfsaOK',true);toast(`Done. We'll move ${R(15000)} into your TFSA tomorrow.`);welcome();drawNW()}
+ const st=e.target.closest('[data-stop]'),un=e.target.closest('[data-undo]');
+ if(st){if(st.dataset.stop==='nvda'){trimStop=true;resolve(STOPPED)}else{tfsaStop=true;welcome();drawNW()}}
+ if(un){if(un.dataset.undo==='nvda'){trimStop=false;waiting=true;doneMsg='';setLight();renderInbox();drawNW()}else{tfsaStop=false;welcome();drawNW()}}
 });
 
 /* investment style */
