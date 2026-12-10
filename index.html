@@ -63,7 +63,7 @@ p{margin:0}
 #v-home h2{margin-bottom:16px}
 .card{background:var(--panel);border-radius:14px;padding:20px 22px}
 /* Home widgets: cards the user can remove and add back */
-.wgs{display:flex;flex-direction:column;gap:24px;margin-top:96px}
+.wgs{display:flex;flex-direction:column;gap:24px;margin-top:64px}
 .wg{position:relative;padding:32px}
 .wg[hidden]{display:none}
 .wg .ranges button.on{background:var(--bg)}
@@ -144,7 +144,7 @@ summary::-webkit-details-marker{display:none}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
 .facts b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
 .facts span{font-size:13px;color:var(--mute)}
-.appr{margin-bottom:64px;padding:8px 24px;border-radius:14px;background:var(--ink);color:var(--bg)}
+.appr{margin-top:64px;padding:8px 24px;border-radius:14px;background:var(--ink);color:var(--bg)}
 .appr .ah{display:flex;align-items:center;gap:10px;font-size:14px;color:color-mix(in srgb,var(--bg) 65%,transparent);padding:16px 0 8px}
 .appr .ah b{color:var(--bg);font-weight:600}
 .appr .ah .light{box-shadow:0 0 0 4px color-mix(in srgb,var(--org) 30%,transparent)}
@@ -303,7 +303,7 @@ main{padding:32px 20px 120px}
 .fig{height:260px}
 #nwfig{height:380px}
 }
-@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}.appr{margin-bottom:48px;padding:4px 20px}.wgs{margin-top:64px;gap:16px}.wg{padding:24px 20px}.wg-add{padding:20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
+@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}.appr{margin-top:48px;padding:4px 20px}.wgs{margin-top:48px;gap:16px}.wg{padding:24px 20px}.wg-add{padding:20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -333,7 +333,6 @@ main{padding:32px 20px 120px}
   <main>
     <!-- HOME -->
     <section class="view" id="v-home">
-      <div class="appr" id="appr"></div>
       <div class="chartbox">
         <div class="fig" id="nwfig"><svg id="nw" aria-label="Portfolio value over time"></svg>
           <div class="corner"><p class="lbl">Your portfolio</p><p class="big num" id="tot"></p><p class="chg num" id="chg"></p><p class="bmk num" id="bmk"></p></div>
@@ -343,6 +342,8 @@ main{padding:32px 20px 120px}
         </div>
       </div>
 
+
+      <div class="appr" id="appr"></div>
 
       <div class="wgs" id="wgs">
         <div class="wg card" data-wg="money" data-name="Where your money is">
@@ -545,7 +546,7 @@ function drawNW(){
  const W=nw.clientWidth,Ht=nw.clientHeight;if(!W)return;
  const d=S.slice(-win),off=S.length-win,n=d.length,B=[d[0]];for(let i=1;i<n;i++)B.push(B[i-1]*(1+BR[off+i])+DEP);
  const PJ=proj(d[n-1],42),all=d.concat(B,[PJ[1],PJ[2]]),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.15||1;
- const top=Math.max(Ht*.36,$('#nwfig .corner').offsetHeight+44),bot=Ht-46,railY=Ht-32,y0=lo-pad,y1=hi+pad*.2;
+ const top=Math.max(Ht*.3,$('#nwfig .corner').offsetHeight+28),bot=Ht-46,railY=Ht-32,y0=lo-pad,y1=hi+pad*.2;
  // value scale: two or three round values sitting on their hairlines, inside the chart at the left
  const st0=(y1-y0)/3,mag=Math.pow(10,Math.floor(Math.log10(st0))),step=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=st0),dp=[0,1,2,3].find(k=>Math.abs(Math.round(step/1e6*10**k)-step/1e6*10**k)<1e-9)??3;
  const Rm=v=>v>=1e6?'R'+(+(v/1e6).toFixed(dp))+'m':'R'+Math.round(v/1e3)+'k';
