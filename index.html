@@ -340,6 +340,7 @@ a.mi{color:var(--ink);text-decoration:none}
 .steps{list-style:none;margin:0;padding:0;font-size:14px;color:var(--faint);display:flex;flex-direction:column;gap:2px}
 .steps li::before{content:"\2022";display:inline-block;width:18px}
 .steps li.ok{color:var(--mute)}
+.steps li{animation:rise .25s ease-out both}
 .steps li.ok::before{content:"\2713";color:var(--ink)}
 .tcard{background-color:var(--card);background-image:var(--grain);border-radius:14px;padding:20px 22px}
 .tcard .q{font-weight:600;font-size:16px;line-height:1.35}
@@ -372,6 +373,19 @@ a.mi{color:var(--ink);text-decoration:none}
 .rules{margin-top:10px;font-size:13px;color:var(--mute)}
 .tcard .acts{margin-top:18px}
 .tcard.old{opacity:.5}
+.thread>*{animation:rise .32s ease-out both}
+.thread>.past{display:flex;flex-direction:column;gap:20px;animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--org);flex:none;animation:breathe 1.2s ease-in-out infinite}
+.pulse.sm{width:7px;height:7px;margin-right:8px;vertical-align:1px}
+@keyframes breathe{0%,100%{opacity:.5;transform:scale(.75);box-shadow:0 0 0 0 color-mix(in srgb,var(--org) 45%,transparent)}50%{opacity:1;transform:scale(1);box-shadow:0 0 0 6px color-mix(in srgb,var(--org) 0%,transparent)}}
+.think{display:flex;align-items:center;gap:12px;font-size:14px;min-height:24px}
+.shim{background:linear-gradient(90deg,var(--faint) 0%,var(--ink) 40%,var(--faint) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
+.steps li.run::before{content:"";width:7px;height:7px;margin:0 11px 1px 0;border-radius:50%;background:var(--org);vertical-align:1px;animation:breathe 1.2s ease-in-out infinite}
+.steps li.run span{background:linear-gradient(90deg,var(--faint) 0%,var(--ink) 40%,var(--faint) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 1.6s linear infinite}
+.ord .st .pulse{margin-right:8px}
+@media(prefers-reduced-motion:reduce){.thread>*,.pulse,.shim,.steps li.run::before,.steps li.run span{animation:none}}
 .tcard.old .acts{display:none}
 .tdone{font-size:13px;color:var(--mute);margin-top:14px}
 .composer{position:sticky;bottom:0;margin-top:28px;padding:20px 0 24px;background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
@@ -1083,6 +1097,7 @@ function pastBTC(){
  return `<p class="tday">${dayName(mon)}</p>`+meH('Increase my Bitcoin to 5%')+stepsH(['Read your 5 accounts','Your Bitcoin is at Luno','Checked your rules: one thing to settle'],3)
   +apH(`<p>Bitcoin is ${P(b0/T)} of your portfolio, all at Luno. Getting to 5% means buying ${R(add)}.</p>`)
   +choiceH(`That puts crypto at ${P((b0+eth+add)/T)}, past your 5% limit.`,'',[{k:'raise',label:'Raise my crypto limit to 7%',desc:`Keep your Ether. Crypto goes to ${P((b0+eth+add)/T)}.`},{k:'eth',label:'Move my Ether into Bitcoin instead',desc:`Sell ${R(eth)} of Ether on Binance. Crypto stays at ${P((b0+eth)/T)}.`}],'raise')
+  +meH('Raise my crypto limit to 7%')
   +apH(`<p>Done. We'll also move your crypto target to 6% and cash to 4%, so we don't sell it straight back. Here's the plan.</p>`)
   +planH(p,`Approved and filled on ${mon.toLocaleDateString('en-GB',{weekday:'long'})}.`);
 }
@@ -1109,50 +1124,66 @@ const LIMIT_OPTS=()=>[{k:'raise',kw:/raise|5 ?%|five/i,label:'Raise my limit to 
 const FUND_OPTS=()=>[{k:'sell',kw:/s&p|voo|sell (the )?s|recommend/i,rec:true,label:'Sell Vanguard S&P 500',desc:'Same account, already in dollars. Your mix stays exactly as it is.'},
  {k:'risk',kw:/bond|risk|target|tech/i,label:'Sell bonds, take more risk',desc:`Sell Vanguard Total Bond. Global shares go to ${P((GS+X())/T)} and we raise that target to match.`},
  {k:'cash',kw:/cash|capitec|rand/i,label:'Use my cash in Capitec',desc:`Send ${R(cap.v)} offshore, 2–3 working days. Leaves you no cash on hand.`}];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const jit=(a,b)=>a+Math.random()*(b-a);
 function add(h){thread.insertAdjacentHTML('beforeend',h);const el=thread.lastElementChild;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});return el}
-async function steps(l){const el=add(stepsH(l,0));for(const li of el.querySelectorAll('li')){await wait(650);li.classList.add('ok')}await wait(300)}
-function choose(q,note,opts){const el=add(choiceH(q,note,opts));return new Promise(res=>{st.pending={opts,pick:k=>{el.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.toggle('pick',b.dataset.opt===k)});st.pending=null;res(k)}};el.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(b&&st.pending)st.pending.pick(b.dataset.opt)})})}
+async function think(label,ms){const el=add(`<div class="tm-ap think"><span class="pulse"></span><span class="shim">${label}</span></div>`);await wait(ms);el.remove()}
+async function stream(h){const el=add(apH(h));if(calm)return el;
+ const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];let n;while(n=tw.nextNode())nodes.push([n,n.textContent]);
+ nodes.forEach(([n])=>n.textContent='');
+ for(const[n,t]of nodes){let acc='';for(const w of t.split(/(\s+)/)){acc+=w;n.textContent=acc;if(w.trim()){await wait(jit(18,46));if(/[.,:]$/.test(w))await wait(jit(60,140))}}}
+ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});return el}
+async function steps(l){const el=add(`<div class="tm-ap"><p class="who">Autopilot</p><ul class="steps"></ul></div>`),ul=el.querySelector('ul');
+ for(const x of l){ul.insertAdjacentHTML('beforeend',`<li class="run"><span>${x}</span></li>`);const li=ul.lastElementChild;await wait(jit(650,1250));li.className='ok'}
+ await wait(250)}
+function choose(q,note,opts){const el=add(choiceH(q,note,opts));return new Promise(res=>{st.pending={opts,pick:(k,echo=true)=>{el.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.toggle('pick',b.dataset.opt===k)});st.pending=null;if(echo)add(meH(opts.find(o=>o.k===k).label));res(k)}};el.addEventListener('click',e=>{const b=e.target.closest('[data-opt]');if(b&&st.pending)st.pending.pick(b.dataset.opt)})})}
 function showPlan(){$$('#thread .plan.live').forEach(c=>c.classList.add('old'));st.plan=anthPlan();add(planH(st.plan)).classList.add('live')}
 function busy(b){st.busy=b;ask.disabled=b;$('#composer .send').disabled=b}
 const PRE='Add 5% Anthropic to my portfolio';
 function sugg(){ask.value=st.started?'':PRE;ask.readOnly=!st.started}
 async function runAnth(text){
  st.started=true;sugg();busy(true);add(meH(text));
- await steps(['Read your 5 accounts','Anthropic trades on Nasdaq (sample listing)','Checked your rules: two things to settle']);
- add(apH(`<p>We can do that. 5% of your portfolio is ${R(T*.05)}. Two things to settle first.</p>`));busy(false);
+ await think('Thinking',jit(700,1100));
+ await steps(['Reading your 5 accounts','Anthropic trades on Nasdaq (sample listing)','Checking your rules: two things to settle']);
+ await stream(`<p>We can do that. 5% of your portfolio is ${R(T*.05)}. Two things to settle first.</p>`);
+ busy(false);
  st.limit=await choose('5% is past your 3.5% limit for any one company.','',LIMIT_OPTS());
- await wait(350);
+ busy(true);await think('Thinking',jit(600,900));
+ await stream(st.limit==='raise'?`<p>Got it, 5%. Now, how it's paid for.</p>`:`<p>Got it, we'll stay at 3.5%: ${R(T*.035)}. Now, how it's paid for.</p>`);
+ busy(false);
  st.fund=await choose(`How should we pay for it?`,`Interactive Brokers has no spare cash, and adding new money on top would push global shares past your 3% range. We'd only sell it back.`,FUND_OPTS());
- busy(true);await wait(500);add(apH(`<p>Here's the plan. Nothing moves until you place it.</p>`));showPlan();busy(false);
+ busy(true);await think('Putting the plan together',jit(1300,1800));
+ await stream(`<p>Here's the plan. Nothing moves until you place it.</p>`);showPlan();busy(false);
 }
 async function place(){
  if(st.placed||st.busy)return;st.placed=true;busy(true);
  const card=$$('#thread .plan.live').pop();card.querySelector('.acts').remove();
  if(st.limit==='raise'){$('#lim1').value=5;limits();if(waiting){trimStop=false;resolve('Your single-company limit is now 5%. Nvidia is within it, so the trim is off.')}}
  const rows=card.querySelectorAll('.ord .st');
- for(let i=0;i<st.plan.orders.length;i++){const o=st.plan.orders[i],s=rows[i];s.textContent=o.acc==='Capitec'?'Sending':'Sent to '+o.acc;await wait(1100);s.textContent=o.end;s.classList.add('ok');await wait(300)}
+ for(let i=0;i<st.plan.orders.length;i++){const o=st.plan.orders[i],s=rows[i];s.innerHTML=`<span class="pulse sm"></span>${o.acc==='Capitec'?'Sending from Capitec':'Sending to '+o.acc}`;await wait(jit(1200,1900));s.textContent=o.end;s.classList.add('ok');await wait(jit(250,500))}
  const x=X();
- add(apH(`<p>Done. Anthropic is ${P(x/T)} of your portfolio, at Interactive Brokers.</p><p class="small">Sped up for the demo. In real life the orders go at the New York open${st.fund==='cash'?', after the transfer lands':''}.</p>`));
+ await think('Confirming',jit(600,900));
+ await stream(`<p>Done. Anthropic is ${P(x/T)} of your portfolio, at Interactive Brokers.</p><p class="small">Sped up for the demo. In real life the orders go at the New York open${st.fund==='cash'?', after the transfer lands':''}.</p>`);
  MSG.unshift({id:'anth',k:'Done',d:'Today',t:'Bought Anthropic',pv:`${P(x/T)} of your portfolio, at Interactive Brokers.`,b:[`We bought ${R(x)} of Anthropic at Interactive Brokers, as you asked.`,st.plan.orders.slice(0,-1).map(o=>o.what+'.').join(' ')+(st.plan.rules.length?' '+st.plan.rules.join('. ')+'.':'')]});
  renderInbox();
  TRADES.push({a:.05,k:'buy',what:`Bought ${R(x)} of Anthropic at Interactive Brokers.`,why:'You asked for it on the Trade tab.'});
  toast('Orders filled');busy(false);
 }
-function nudge(){add(apH(`<p>In this demo, Autopilot knows one request so far: “${PRE}”.</p>`))}
-function onAsk(text){
+async function reply(h,ms=jit(500,900)){busy(true);await think('Thinking',ms);await stream(h);busy(false)}
+async function onAsk(text){
  if(st.busy||!text.trim())return;
- if(/bitcoin|btc/i.test(text)){add(meH(text));add(apH(`<p>That one's done. See ${ago(3).toLocaleDateString('en-GB',{weekday:'long'})} above.</p>`));return}
- if(!st.started){if(/anthropic/i.test(text))runAnth(text);else{add(meH(text));nudge()}return}
+ if(/bitcoin|btc/i.test(text)){add(meH(text));return reply(`<p>That one's done. See ${ago(3).toLocaleDateString('en-GB',{weekday:'long'})} above.</p>`)}
+ if(!st.started){if(/anthropic/i.test(text))runAnth(text);else{add(meH(text));reply(`<p>In this demo, Autopilot knows one request so far: “${PRE}”.</p>`)}return}
  add(meH(text));
- if(st.placed){add(apH(`<p>Anthropic is done. Reload the page to try it again.</p>`));return}
- if(st.pending){const o=st.pending.opts.find(o=>o.kw.test(text));if(o){st.pending.pick(o.k);return}add(apH(`<p>Pick one of the options above, or name it: ${st.pending.opts.map(o=>`“${o.label.toLowerCase()}”`).join(' or ')}.</p>`));return}
+ if(st.placed)return reply(`<p>Anthropic is done. Reload the page to try it again.</p>`);
+ if(st.pending){const o=st.pending.opts.find(o=>o.kw.test(text));if(o){st.pending.pick(o.k,false);return}return reply(`<p>Pick one of the options above, or name it: ${st.pending.opts.map(o=>`“${o.label.toLowerCase()}”`).join(' or ')}.</p>`)}
  const f=FUND_OPTS().find(o=>o.kw.test(text)),l=LIMIT_OPTS().find(o=>o.kw.test(text));
- if(f||l){if(f)st.fund=f.k;if(l)st.limit=l.k;add(apH(`<p>Updated.</p>`));showPlan();return}
- add(apH(`<p>We can change how it's paid for or how much you buy. Try “use my cash instead” or “keep my limit at 3.5%”.</p>`));
+ if(f||l){if(f)st.fund=f.k;if(l)st.limit=l.k;busy(true);await think('Reworking the plan',jit(1000,1500));await stream(`<p>Updated. Here's the new plan.</p>`);showPlan();busy(false);return}
+ reply(`<p>We can change how it's paid for or how much you buy. Try “use my cash instead” or “keep my limit at 3.5%”.</p>`);
 }
-thread.innerHTML=pastBTC();sugg();
+thread.innerHTML=`<div class="past">${pastBTC()}</div>`;sugg();
 $('#composer').addEventListener('submit',e=>{e.preventDefault();const t=ask.value;ask.value='';onAsk(t)});
-thread.addEventListener('click',e=>{if(e.target.closest('[data-place]'))place();if(e.target.closest('[data-change]')){add(apH(`<p>Tell us what to change. For example, “use my cash instead” or “keep my limit at 3.5%”.</p>`));ask.focus()}});
+thread.addEventListener('click',e=>{if(e.target.closest('[data-place]'))place();if(e.target.closest('[data-change]')&&!st.busy){reply(`<p>Tell us what to change. For example, “use my cash instead” or “keep my limit at 3.5%”.</p>`);ask.focus()}});
 function tradeEnter(){setTimeout(()=>{window.scrollTo(0,document.body.scrollHeight);if(innerWidth>860)ask.focus({preventScroll:true})},0)}
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(location.hash!=='#trade')location.hash='#trade';else ask.focus()}});
 /* phone: More menu */
