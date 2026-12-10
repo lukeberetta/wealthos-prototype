@@ -283,21 +283,21 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:6px;bac
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:40;white-space:nowrap}
 .tl-body{position:relative;margin-top:0}
-.tl-row{display:grid;grid-template-rows:18px 10px;row-gap:8px;margin-bottom:24px}
-.tl-name{display:flex;justify-content:space-between;align-items:center;gap:8px;line-height:18px}
-.tl-name b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.tl-body{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:20px;row-gap:16px;align-items:center}
+.tl-row{display:contents}
+.tl-row>b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:18px}
 .hn{font-weight:600;color:var(--ink)}
-.tl-name .mst{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl-row .mst{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
 .lane{position:relative;height:10px;border-radius:5px;background:var(--panel)}
 .seg,.fill{position:absolute;top:0;height:10px;border-radius:5px}
 .seg{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .seg.idle{background:transparent;box-shadow:inset 0 0 0 1px var(--faint)}
 .fill{background:var(--ink)}
 .fill.past{background:color-mix(in srgb,var(--ink) 35%,transparent)}
-.tl-over{position:absolute;left:0;right:0;top:22px;bottom:22px;pointer-events:none}
-.needle{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--org)}
+.tl-over{grid-column:2;position:relative;align-self:stretch;pointer-events:none}
+.needle{position:absolute;top:0;bottom:-16px;width:0;border-left:1.5px solid var(--org)}
 .needle::before{content:"";position:absolute;top:-4px;left:-4.75px;width:8px;height:8px;border-radius:50%;background:var(--org)}
-.tl-ax{display:block;margin:0}
+.tl-body>.axis{grid-column:2}
 .axis{position:relative;height:22px;border-top:1px solid var(--line)}
 .axis i{position:absolute;top:0;height:5px;border-left:1px solid var(--faint)}
 .axis span{position:absolute;top:6px;transform:translateX(-50%);font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
@@ -859,11 +859,11 @@ function markets(){
  const rows=S.map(({m,a,len})=>{const st=mstat(m);
   let lane=segHTML('seg'+(st.trading?'':' idle'),a,len);
   if(st.open)lane+=segHTML('fill',a,len-st.left/60);else if(st.done)lane+=segHTML('fill past',a,len);
-  return`<div class="tl-row"><div class="tl-name"><b><i class="dot ${st.open?'':'shut'}"></i>${m.k}</b><span class="mst"><span class="hn">${m.n}</span> holding${m.n===1?'':'s'}</span></div><div class="lane">${lane}</div></div>`}).join('');
+  return`<div class="tl-row"><b><i class="dot ${st.open?'':'shut'}"></i>${m.k}</b><div class="lane">${lane}</div><span class="mst"><span class="hn">${m.n}</span> holding${m.n===1?'':'s'}</span></div>`}).join('');
  const step=mob||span>900?3:2;let ticks='';for(let h=Math.ceil(LO/60);h<=HI/60;h++){if(h%step)continue;const cls=h*60===LO?'first':h*60===HI?'last':'';ticks+=`<i style="left:${pc(h*60)}"></i>`;if(Math.abs(h*60-now)/span>(mob?.1:.08))ticks+=`<span class="${cls}" style="left:${pc(h*60)}">${String(h%24).padStart(2,'0')}</span>`}
  ticks+=`<span class="now" style="left:${pc(now)}">${hm(now)}</span>`;
  const ov='';
- $('#tlb').innerHTML=`${rows}<div class="tl-row tl-ax"><div class="axis">${ticks}</div></div><div class="tl-over">${ov}<i class="needle" style="left:${pc(now)}"></i></div>`;
+ $('#tlb').innerHTML=`${rows}<div class="axis">${ticks}</div><div class="tl-over" style="grid-row:1/${S.length+1}">${ov}<i class="needle" style="left:${pc(now)}"></i></div>`;
 }
 markets();const mTimer=setInterval(markets,1000);
 
