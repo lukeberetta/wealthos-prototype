@@ -97,7 +97,14 @@ p{margin:0}
 .wg-rm{border:0;background:var(--bg);color:var(--ink);border-radius:999px;min-height:32px;padding:0 14px;font-size:14px;font-weight:500}
 .wg-add{border:1.5px dashed var(--line);border-radius:14px;padding:24px 32px}
 .wg-add .acts{margin-top:10px}
-.acc-note{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.acc-h{display:flex;align-items:center;gap:12px}
+.wg[data-wg=accounts] .sechead{margin-bottom:20px}
+.acc-bar{display:flex;gap:3px;height:6px}
+.acc-bar i{min-width:4px;border-radius:3px}
+.acc-key{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.acc-key li{display:flex;align-items:center;gap:6px}
+.acc-key b{font-weight:500;color:var(--ink)}
+.acc-key i{width:8px;height:8px;border-radius:2px;flex:none}
 .wg-foot{display:flex;justify-content:center;padding-top:16px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -191,19 +198,15 @@ summary::-webkit-details-marker{display:none}
 .appr .btn:hover{background:color-mix(in srgb,var(--bg) 10%,transparent)}
 .appr.calm{display:flex;align-items:center;gap:12px;padding:16px 24px;background:none;color:var(--mute);border:1px solid var(--line);font-size:14px}
 @media(max-width:600px){.appr .ai{grid-template-columns:minmax(0,1fr) auto}.appr .at{grid-column:1/-1}}
-.accw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:var(--ink);text-decoration:none}
-.accw:hover{background-color:var(--panel2)}
 .stack{display:flex;flex:none;padding-left:7px}
 .lg{position:relative;width:26px;height:26px;margin-left:-7px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--card);flex:none}
 .lg::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .lg img{display:block;width:100%;height:100%;object-fit:cover}
 .lg.pad img{padding:4px;object-fit:contain}
-.accw .at{font-size:14px;font-weight:600;line-height:1.3}
-.accw .as{font-size:12px;color:var(--mute);line-height:1.3}
 .perf{display:block;padding:14px 14px 12px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}
 .perf:hover{background-color:var(--panel2)}
 /* grain: a fine paper texture on every card surface */
-.card,.perf,.ask,.accw{background-color:var(--card);background-image:var(--grain)}
+.card,.perf,.ask{background-color:var(--card);background-image:var(--grain)}
 .appr:not(.calm){background-image:var(--grain-inv)}
 .perf .pbig{display:flex;align-items:baseline;gap:4px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .perf .pbig small{font-size:13px;font-weight:500;letter-spacing:0}
@@ -364,7 +367,6 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
       <a href="#plan" data-r="plan">Plan</a>
     </nav>
     <div class="sidefoot">
-      <a class="accw" href="#home" id="accw" aria-label="Your connected accounts"></a>
       <a class="perf" href="#home" id="perf" title="Time-weighted returns, excluding deposits"></a>
       <button class="me" data-menu aria-haspopup="menu" aria-expanded="false"><span class="av">RP</span><span class="mename">Rug Pullman</span></button>
     </div>
@@ -392,9 +394,9 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
 
       <div class="wgs" id="wgs">
         <div class="wg card" data-wg="accounts" data-name="Your accounts">
-          <div class="sechead"><h2>Your accounts</h2><button class="linkbtn" id="accAdd" style="font-size:14px">Connect another</button></div>
-          <div class="rows" id="accs"></div>
-          <p class="small acc-note">Your money stays where it is. We read these accounts and trade through them, within your rules.</p>
+          <div class="sechead"><h2 class="acc-h"><span class="stack" id="accStack"></span>Your accounts</h2><button class="linkbtn" id="accAdd" style="font-size:14px">Connect another</button></div>
+          <div class="acc-bar" id="accBar" role="img"></div>
+          <ul class="acc-key" id="accKey"></ul>
         </div>
 
         <div class="wg card" data-wg="money" data-name="Where your money is">
@@ -733,9 +735,11 @@ $('#master').setAttribute('aria-checked',pilot);
 function gauge(p,t,band){const sc=v=>Math.min(v/.6*100,100);return `<div class="gauge"><div class="track"></div><div class="band" style="left:${sc(Math.max(t-band,0))}%;width:${sc(t+band)-sc(Math.max(t-band,0))}%"></div><div class="tgt" style="left:${sc(t)}%"></div><div class="cur ${Math.abs(p-t)>band?'off':''}" style="left:${sc(p)}%"></div></div>`}
 function alloc(el,withGauge){const band=+$('#band').value/100;el.innerHTML=CL.map(k=>{const diff=k.p-k.t/100;const st=Math.abs(diff)<=band?`${P(k.p)} · target ${k.t}%`:`${P(k.p)} · ${diff<0?'under':'over'} by ${P(Math.abs(diff))}`;return `<div class="row"><div><b style="font-weight:500">${k.c}</b><p class="small num">${st}</p></div>${withGauge?gauge(k.p,k.t/100,band):'<div class="bar abar"><i style="width:'+(k.p/.6*100)+'%"></i><b class="tg" style="left:'+(k.t/100/.6*100)+'%" title="Target '+k.t+'%"></b></div>'}<div class="v num">${R(k.v)}</div></div>`}).join('')}
 $('#moneyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;$$('#moneyTabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);$('#'+x.dataset.mt).hidden=!on})});
-$('#accs').innerHTML=ACC.map((k,i)=>`<div class="row"><div><b style="font-weight:500">${k.n}</b><p class="small">${k.d}</p></div><div class="bar"><i style="width:${(k.p*100).toFixed(1)}%"></i></div><div class="v num">${R(k.v)}<p class="small">${P(k.p)}</p></div></div>`).join('');
-$('#accw').innerHTML=`<span class="stack">${ACC.map((k,i)=>`<span class="lg${k.pad?' pad':''}" style="z-index:${ACC.length-i}" title="${k.n}"><img src="logos/${k.l}.png" alt="${k.n}" width="26" height="26"></span>`).join('')}</span><span><span class="at" style="display:block">${ACC.length} accounts</span><span class="as">All synced</span></span>`;
-$('#accw').onclick=e=>{e.preventDefault();location.hash='#home';setTimeout(()=>$('[data-wg=accounts]').scrollIntoView({behavior:'smooth',block:'start'}),50)};
+const SH=[100,55,32,20,12].map(x=>`color-mix(in srgb,var(--ink) ${x}%,transparent)`);
+$('#accStack').innerHTML=ACC.map((k,i)=>`<span class="lg${k.pad?' pad':''}" style="z-index:${ACC.length-i}" title="${k.n}"><img src="logos/${k.l}.png" alt="${k.n}" width="26" height="26"></span>`).join('');
+$('#accBar').innerHTML=ACC.map((k,i)=>`<i style="flex:${k.p.toFixed(4)} 0 0;background:${SH[i]}" title="${k.n}: ${R(k.v)}"></i>`).join('');
+$('#accBar').setAttribute('aria-label','Split across accounts: '+ACC.map(k=>`${k.n} ${P(k.p)}`).join(', '));
+$('#accKey').innerHTML=ACC.map((k,i)=>`<li title="${R(k.v)}"><i style="background:${SH[i]}"></i><b>${k.n}</b>${P(k.p)}</li>`).join('');
 $('#accAdd').onclick=()=>toast('Connecting another account is not in the prototype yet');
 $('#hold').innerHTML=`<thead><tr><th>Holding</th><th>Where</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>${[...H].sort((a,b)=>b.v-a.v).map(h=>`<tr><td><b style="font-weight:500">${h.n}</b> <span class="small">${h.t}</span></td><td class="small">${h.w}</td><td class="r num">${R(h.v)}</td><td class="r num">${P(h.v/T)}</td></tr>`).join('')}</tbody>`;
 
