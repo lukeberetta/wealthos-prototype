@@ -136,6 +136,8 @@ summary::-webkit-details-marker{display:none}
 #alloc[hidden],#holdpane[hidden]{display:none}
 .lede{font-size:20px;line-height:1.4;letter-spacing:-.01em}
 .risk{margin-top:24px}
+.gauge.mood .track{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.mood-note{margin-top:16px}
 .risk-ends{display:flex;justify-content:space-between;margin-top:8px;font-size:13px;color:var(--faint)}
 .lede b{font-weight:600}
 .risk-scale{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -359,6 +361,16 @@ main{padding:32px 20px 120px}
             <div class="risk-scale" id="riskScale" role="img"></div>
             <div class="risk-ends"><span>Cautious</span><span>Aggressive</span></div>
           </div>
+        </div>
+
+        <div class="wg card" data-wg="mood" data-name="Market mood">
+          <div class="sechead"><h2>Market mood</h2><span class="small">This week</span></div>
+          <p class="lede" id="moodTxt"></p>
+          <div class="risk">
+            <div class="gauge mood" id="moodG" role="img"><div class="track"></div><div class="cur"></div></div>
+            <div class="risk-ends"><span>Risk-off</span><span>Risk-on</span></div>
+          </div>
+          <p class="small mood-note">Autopilot doesn't trade on mood. It keeps your mix on target either way.</p>
         </div>
 
         <div class="wg card" data-wg="markets" data-name="Markets">
@@ -844,6 +856,18 @@ $('#appr').addEventListener('click',e=>{
 });
 
 /* investment style */
+/* market mood: a plain read of the sample S&P 500's recent trend and swings */
+function moodCard(){
+ const sd=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+ const tr=BR.slice(-10).reduce((g,r)=>g*(1+r),1)-1,vr=sd(BR.slice(-8))/sd(BR.slice(1));
+ const sc=Math.min(.95,Math.max(.05,.5+tr*5-(vr-1)*.35));
+ const T=tr>.015?1:tr<-.015?-1:0,V=vr>1.2,tw=['drifting lower','moving sideways','trending up'][T+1],vw=vr<.85?'low':V?'high':'about normal';
+ // the headline comes from trend and swings together, so it never contradicts the sentence
+ const head=T>0?(V?'Rising, but jumpy.':'Calm, leaning risk-on.'):T<0?(V?'Nervous, leaning risk-off.':'Soft, but orderly.'):(V?'Choppy, no clear lead.':'Quiet, no clear lead.');
+ $('#moodTxt').innerHTML=`<b>${head}</b> Shares are ${tw}, swings are ${vw}, and the rand firmed this week.`;
+ $('#moodG').setAttribute('aria-label',`Market mood ${Math.round(sc*100)} out of 100, from risk-off to risk-on`);
+ $('#moodG .cur').style.left=(sc*100).toFixed(1)+'%';
+}
 function styleCard(){
  const t=n=>CL.filter(k=>n.test(k.c)).reduce((a,k)=>a+k.t,0);
  const eq=t(/shares/)+t(/Crypto/);
@@ -871,7 +895,7 @@ wgRender();
 
 /* routing, settings */
 const views=['home','inbox','autopilot','research','plan'];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===v));window.scrollTo(0,0);if(v==='home'){drawNW();styleCard()}if(v==='inbox'){$('#inbox').classList.remove('open');renderInbox()}if(v==='plan')plan()}
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));$$('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===v));window.scrollTo(0,0);if(v==='home'){drawNW();styleCard();moodCard()}if(v==='inbox'){$('#inbox').classList.remove('open');renderInbox()}if(v==='plan')plan()}
 window.addEventListener('hashchange',route);
 let dark=store.get('dark',false);
 function theme(){document.documentElement.classList.toggle('dark',dark);$('#darkSw').setAttribute('aria-checked',dark)}
