@@ -444,7 +444,9 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
 
 /* phone nav: a floating capsule (kept last so it wins) */
 @media(max-width:860px){
-.tabs{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(400px,calc(100% - 24px));padding:4px;border:0;border-radius:999px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06),0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
+.tabs{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(400px,calc(100% - 24px));padding:4px;border:0;border-radius:999px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;isolation:isolate}
+/* the capsule is drawn on a child layer, so Safari 26 has no background colour on the fixed bar to tint its toolbar with */
+.tabs::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 10px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06),0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
 .tabs a,.tabs .tabmore,.tabs a.on,.tabs .tabmore.on{padding:10px 2px;border-radius:999px}
 .tabs a.on,.tabs .tabmore.on{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .composer{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
