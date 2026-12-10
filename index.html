@@ -534,7 +534,7 @@ function drawNW(){
  ev.forEach((e,k)=>{e.k=k;e.x=e.items.reduce((s,t)=>s+XA(t.a),0)/e.items.length});
  NW={d,B,X,Y,PP,G,span,top,bot,railY,off,ev};
  nwSummary();
- const grid=TK.map(([v,y])=>`<line x1="${Math.ceil(txtW(Rm(v)))+6}" x2="${PT}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/><text class="yl" x="0" y="${(y+4).toFixed(1)}">${Rm(v)}</text>`).join('');
+ const grid=TK.map(([v,y])=>`<line x1="${Math.ceil(txtW(Rm(v)))+6}" x2="${PT}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="color-mix(in srgb,var(--ink) 18%,transparent)" stroke-dasharray="1 4" stroke-linecap="round"/><text class="yl" x="0" y="${(y+4).toFixed(1)}">${Rm(v)}</text>`).join('');
  const lab=[0,.25,.5,.75].map(f=>Math.round(f*(n-1))).map((i,k)=>`<text x="${X(i)}" y="${Ht-6}" text-anchor="${k===0?'start':'middle'}">${wkDate(i).toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:win>52?'2-digit':undefined})}</text>`).join('')+`<text x="${PP}" y="${Ht-6}" text-anchor="middle">Today</text>`;
  const dots=ev.map(e=>{const it=e.items,one=it.length===1,lbl=one?`${it[0].when||fmtD(ago(it[0].a))}: ${it[0].what}`:`${it.length} Autopilot moves, ${fmtD(ago(it[0].a))} to ${fmtD(ago(it[it.length-1].a))}`;
   return`<g class="ev${e.fut?' fut':''}${one?'':' many'}" data-ev="${e.k}" tabindex="0" role="button" aria-label="${lbl}"><circle class="evh" cx="${e.x.toFixed(1)}" cy="${railY}" r="10"/><circle class="evd" cx="${e.x.toFixed(1)}" cy="${railY}" r="3"/></g>`}).join('');
