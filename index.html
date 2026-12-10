@@ -94,6 +94,7 @@ p{margin:0}
 .wgs.edit .wg{box-shadow:inset 0 0 0 1px var(--line)}
 .wgs.edit .wg .sechead>:not(h2){display:none}
 .wgs.edit .wg .sechead .wg-rm{display:inline-flex}
+.wgs.edit .acc-more{display:none!important}
 .wg-rm{border:0;background:var(--bg);color:var(--ink);border-radius:999px;min-height:32px;padding:0 14px;font-size:14px;font-weight:500}
 .wg-add{border:1.5px dashed var(--line);border-radius:14px;padding:24px 32px}
 .wg-add .acts{margin-top:10px}
@@ -138,7 +139,7 @@ p{margin:0}
 .chg{font-size:15px;margin-top:6px}
 .up{color:var(--up)}.dn{color:var(--dn)}
 .ranges{display:flex;gap:4px;justify-content:flex-end;position:absolute;top:0;right:0}
-.ranges button{border:0;background:none;padding:6px 10px;border-radius:8px;color:var(--mute);font-size:14px;font-weight:500;min-height:36px}
+.ranges button{white-space:nowrap;border:0;background:none;padding:6px 10px;border-radius:8px;color:var(--mute);font-size:14px;font-weight:500;min-height:36px}
 .ranges button.on{background:var(--panel);color:var(--ink)}
 svg text{font:12px Inter,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
 .rows{display:flex;flex-direction:column}
@@ -197,7 +198,7 @@ summary::-webkit-details-marker{display:none}
 .appr .btn{min-height:32px;padding:0 16px;font-size:14px;background:none;color:var(--bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bg) 35%,transparent)}
 .appr .btn:hover{background:color-mix(in srgb,var(--bg) 10%,transparent)}
 .appr.calm{display:flex;align-items:center;gap:12px;padding:16px 24px;background:none;color:var(--mute);border:1px solid var(--line);font-size:14px}
-@media(max-width:600px){.appr .ai{grid-template-columns:minmax(0,1fr) auto}.appr .at{grid-column:1/-1}}
+@media(max-width:600px){.appr .ai{grid-template-columns:minmax(0,1fr);gap:6px}.appr .due{justify-content:flex-start;white-space:normal}.appr .aa{margin-top:6px}}
 .stack{display:flex;flex:none;padding-left:7px}
 .lg{position:relative;width:26px;height:26px;margin-left:-7px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--card);flex:none}
 .lg::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
@@ -219,7 +220,8 @@ summary::-webkit-details-marker{display:none}
 .perf .pk{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .perf .ptitle{font-size:14px;font-weight:600;line-height:1.3;margin:0}
 .perf .pk b{color:var(--ink);font-weight:600}
-.sechead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 16px;margin-bottom:24px}
+.sechead h2{white-space:nowrap}
 #v-home .sechead h2{margin:0}
 .sechead .ranges{position:static}
 summary::after{content:"Show";color:var(--mute);font-weight:500;font-size:14px}
@@ -290,6 +292,7 @@ a.mi{color:var(--ink);text-decoration:none}
 .tl-row>b{grid-column:1}.tl-row>.lane{grid-column:2}.tl-row>.mst{grid-column:3}
 .tl-row>b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;line-height:18px}
 .hn{font-weight:600;color:var(--ink)}
+.mst-m,.m-sub,.acc-more{display:none}
 .tl-row .mst{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
 .lane{position:relative;height:10px;border-radius:5px;background:var(--panel)}
 .seg,.fill{position:absolute;top:0;height:10px;border-radius:5px}
@@ -416,7 +419,7 @@ main{padding:32px 20px 120px}
 .fig{height:260px}
 #nwfig{height:380px}
 }
-@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}.appr{margin-top:48px;padding:4px 20px}.wgs{margin-top:48px;gap:16px;grid-template-columns:minmax(0,1fr)}.wg{padding:24px 20px}.wg-add{padding:20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
+@media(max-width:600px){.ranges{position:static;margin-top:8px}h1{font-size:30px}.row{grid-template-columns:minmax(0,1fr) auto}.row .gauge,.row .bar{grid-column:1/-1;grid-row:2}.appr{margin-top:48px;padding:4px 20px}.wgs{margin-top:48px;gap:16px;grid-template-columns:minmax(0,1fr)}.wg{padding:24px 20px}.wg-add{padding:20px}.list li{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.acc-h .linkbtn{display:none}.acc-more{display:block;margin-top:20px;font-size:14px}#hold th:nth-child(2),#hold td:nth-child(2),#hold th:nth-child(4),#hold td:nth-child(4){display:none}#hold td{padding:12px 0;vertical-align:top}#hold td:first-child{padding-right:16px}#hold td b{font-size:15px}.m-sub{display:block;margin-top:2px;font-size:13px;color:var(--mute)}.tl-body{grid-template-columns:max-content minmax(0,1fr);column-gap:16px;row-gap:14px}.tl-row>.mst{display:none}.tl-row>b{align-items:flex-start}.tl-row>b .dot{margin-top:5.5px}.mst-m{display:block;font-size:12px;line-height:16px;font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}.ideas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.idea{flex:0 0 78%;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* grain on every filled surface: dark specks on light fills, light specks on dark ones (kept last so it wins) */
@@ -495,9 +498,10 @@ input[type=range]::-moz-range-track{background-image:var(--grain)}
 
       <div class="wgs" id="wgs">
         <div class="wg card" data-wg="accounts" data-name="Your accounts">
-          <div class="sechead"><h2>Your accounts</h2><div class="acc-h"><span class="stack" id="accStack"></span><button class="linkbtn" id="accAdd" style="font-size:14px">Connect another</button></div></div>
+          <div class="sechead"><h2>Your accounts</h2><div class="acc-h"><span class="stack" id="accStack"></span><button class="linkbtn" id="accAdd" data-acc-add style="font-size:14px">Connect another</button></div></div>
           <div class="acc-bar" id="accBar" role="img"></div>
           <ul class="acc-key" id="accKey"></ul>
+          <button class="linkbtn acc-more" data-acc-add>Connect another account</button>
         </div>
 
         <div class="wg card" data-wg="money" data-name="Where your money is">
@@ -861,8 +865,8 @@ $('#accStack').innerHTML=ACC.map((k,i)=>`<span class="lg${k.pad?' pad':''}" styl
 $('#accBar').innerHTML=ACC.map((k,i)=>`<i style="flex:${k.p.toFixed(4)} 0 0;background:${SH[i]}" title="${k.n}: ${R(k.v)}"></i>`).join('');
 $('#accBar').setAttribute('aria-label','Split across accounts: '+ACC.map(k=>`${k.n} ${P(k.p)}`).join(', '));
 $('#accKey').innerHTML=ACC.map((k,i)=>`<li title="${R(k.v)}"><i style="background:${SH[i]}"></i><b>${k.n}</b>${P(k.p)}</li>`).join('');
-$('#accAdd').onclick=()=>toast('Connecting another account is not in the prototype yet');
-$('#hold').innerHTML=`<thead><tr><th>Holding</th><th>Where</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>${[...H].sort((a,b)=>b.v-a.v).map(h=>`<tr><td><b style="font-weight:500">${h.n}</b> <span class="small">${h.t}</span></td><td class="small">${h.w}</td><td class="r num">${R(h.v)}</td><td class="r num">${P(h.v/T)}</td></tr>`).join('')}</tbody>`;
+$$('[data-acc-add]').forEach(b=>b.onclick=()=>toast('Connecting another account is not in the prototype yet'));
+$('#hold').innerHTML=`<thead><tr><th>Holding</th><th>Where</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>${[...H].sort((a,b)=>b.v-a.v).map(h=>`<tr><td><b style="font-weight:500">${h.n}</b> <span class="small">${h.t}</span><span class="m-sub">${h.w}</span></td><td class="small">${h.w}</td><td class="r num">${R(h.v)}<span class="m-sub">${P(h.v/T)}</span></td><td class="r num">${P(h.v/T)}</td></tr>`).join('')}</tbody>`;
 
 /* autopilot */
 const JOBS=[{k:'reb',h:'Keep your mix on target',b:'Rebalances when something leaves its range. Uses new money first, sells only if it must.',on:true},{k:'cash',h:'Invest new money and dividends',b:'Goes to whatever is furthest under target, the day it arrives.',on:true},{k:'wrap',h:'Fill your tax-free accounts',b:'Uses your TFSA and retirement-annuity allowances before 28 February.',on:true},{k:'cgt',h:'Keep capital gains tax down',b:'Realises losses to offset gains and uses your yearly exclusion.',on:false}];
@@ -981,8 +985,8 @@ function markets(){
  const rows=S.map(({m,a,len},i)=>{const st=mstat(m);
   let lane=segHTML('seg'+(st.trading?'':' idle'),a,len);
   if(st.open)lane+=segHTML('fill',a,len-st.left/60);else if(st.done)lane+=segHTML('fill past',a,len);
-  return`<div class="tl-row" style="--r:${i+1}"><b><i class="dot ${st.open?'':'shut'}"></i>${m.k}</b><div class="lane">${lane}</div><span class="mst"><span class="hn">${m.n}</span> holding${m.n===1?'':'s'}</span></div>`}).join('');
- const step=mob||span>900?3:2;let ticks='';for(let h=Math.ceil(LO/60);h<=HI/60;h++){if(h%step)continue;const cls=h*60===LO?'first':h*60===HI?'last':'';ticks+=`<i style="left:${pc(h*60)}"></i>`;if(Math.abs(h*60-now)/span>(mob?.1:.08))ticks+=`<span class="${cls}" style="left:${pc(h*60)}">${String(h%24).padStart(2,'0')}</span>`}
+  return`<div class="tl-row" style="--r:${i+1}"><b><i class="dot ${st.open?'':'shut'}"></i><span>${m.k}<small class="mst-m">${m.n} holding${m.n===1?'':'s'}</small></span></b><div class="lane">${lane}</div><span class="mst"><span class="hn">${m.n}</span> holding${m.n===1?'':'s'}</span></div>`}).join('');
+ const lw=mob?($('#tlb .lane')?.offsetWidth||200):0,step=mob?([2,3,4,6].find(s=>s*60/span*lw>=34)||12):span>900?3:2;let ticks='';for(let h=Math.ceil(LO/60);h<=HI/60;h++){if(h%step)continue;const cls=h*60===LO?'first':h*60===HI?'last':'';ticks+=`<i style="left:${pc(h*60)}"></i>`;if(mob?Math.abs(h*60-now)/span*lw>30:Math.abs(h*60-now)/span>.08)ticks+=`<span class="${cls}" style="left:${pc(h*60)}">${String(h%24).padStart(2,'0')}</span>`}
  ticks+=`<span class="now" style="left:${pc(now)}">${hm(now)}</span>`;
  const ov='';
  $('#tlb').innerHTML=`${rows}<div class="axis" style="grid-row:${S.length+1}">${ticks}</div><div class="tl-over" style="grid-row:1/${S.length+1}">${ov}<i class="needle" style="left:${pc(now)}"></i></div>`;
